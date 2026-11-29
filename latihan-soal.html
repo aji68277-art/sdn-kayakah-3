@@ -1,7 +1,11 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><title>SDN Kayakah - Banjar Peribahasa Pantun</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+button{pointer-events:auto!important;position:relative;z-index:5;cursor:pointer}
+#overlay{pointer-events:none}
+#overlay[style*="block"]{pointer-events:auto}
 html,body{overflow-x:hidden;width:100%}
 body{font-family:Arial,sans-serif;padding:4px 8px;display:flex;flex-direction:column;align-items:center;background:#0f0c29;background-image:radial-gradient(circle at 10% 20%, rgba(255,0,150,.5) 0%, transparent 30%),radial-gradient(circle at 90% 10%, rgba(0,255,255,.5) 0%, transparent 30%),radial-gradient(circle at 20% 90%, rgba(255,255,0,.4) 0%, transparent 30%),linear-gradient(135deg,#0f0c29,#302b63,#24243e);min-height:100vh}
 .top{width:100%;max-width:860px;background:linear-gradient(90deg,#ff0080,#ff8c00,#ffee00,#00ff88,#00ccff,#a100ff);border-radius:14px;padding:8px;text-align:center;color:white;text-shadow:2px 2px 3px #000;border:2px solid white;overflow:hidden}
@@ -30,10 +34,12 @@ body{font-family:Arial,sans-serif;padding:4px 8px;display:flex;flex-direction:co
 .pilihSmt button{flex:1;padding:8px 2px;border-radius:10px;border:2.5px solid #111;font-size:14px;font-weight:900;cursor:pointer;background:#dfe6e9;user-select:none;-webkit-user-select:none;touch-action:manipulation;min-width:0;overflow-wrap:break-word}
 .pilihSmt button.aktif{background:#a100ff;color:white;box-shadow:0 3px 0 #111}
 #nomor{font-size:12px;color:#666;text-align:center;margin:3px 0 1px;font-weight:bold}
-#soal{font-size:20px;text-align:left;min-height:32px;font-weight:700;line-height:1.35;white-space:pre-line;overflow-wrap:break-word;word-break:break-word;min-width:0}
+#soal{font-size:20px;text-align:left;min-height:32px;font-weight:700;line-height:1.35;white-space:pre-line;overflow-wrap:break-word;word-break:break-word;min-width:0;font-family:Arial,'Amiri',serif}
 #soal.pendek{font-size:26px;text-align:center;font-weight:900}
+#soal.arab{font-family:'Amiri',serif;font-size:30px;line-height:1.8;text-align:center}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin-top:5px;width:100%;min-width:0}
 .grid button{padding:9px 6px;font-size:14px;font-weight:700;border-radius:12px;border:2.5px solid #111;cursor:pointer;box-shadow:0 3px 0 #111;line-height:1.25;text-align:left;min-width:0;width:100%;overflow-wrap:break-word;word-break:break-word;white-space:normal;user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none;touch-action:manipulation}
+.grid button.arabBtn{font-family:'Amiri',serif;font-size:22px;line-height:1.7;text-align:center}
 #btnA{background:#ffea00!important;color:#111!important}#btnB{background:#ff6b6b!important;color:white!important}#btnC{background:#00ff88!important;color:#111!important}#btnD{background:#00ccff!important;color:#111!important}#btnE{background:#ff00ff!important;color:white!important;grid-column:span 2}
 #btnA.terpilih,#btnB.terpilih,#btnC.terpilih,#btnD.terpilih,#btnE.terpilih{outline:3px solid #111;outline-offset:0}
 #btnRagu{width:100%;margin-top:6px;padding:9px;background:#ffea00;border:2.5px solid #111;border-radius:12px;font-size:16px;font-weight:900;cursor:pointer;user-select:none;-webkit-user-select:none}
@@ -44,7 +50,6 @@ body{font-family:Arial,sans-serif;padding:4px 8px;display:flex;flex-direction:co
 #nilaiBox{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:99;background:#ffeaa7;border:4px solid #ff0080;border-radius:18px;padding:16px 20px;text-align:center;box-shadow:0 0 30px rgba(0,0,0,.6);width:90%;max-width:420px}
 #nilaiBox h2{font-size:28px}#nilaiBox p{font-size:15px;font-weight:bold;white-space:pre-line;line-height:1.4}
 #overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:98}
-/* === TAMBAHAN MUSIK - TIDAK MERUBAH YANG LAMA === */
 #btnMusik{width:100%;max-width:860px;margin-top:6px;padding:10px;background:#ffeaa7;border:2.5px solid #111;border-radius:12px;font-weight:900;cursor:pointer;font-size:15px}
 #btnMusik.on{background:#00ff88}
 @media(max-width:700px){.wrap{flex-direction:column}.samping{width:100%}#panelGrid{grid-template-columns:repeat(10,1fr)}.gridKelas{grid-template-columns:1fr 1fr}}
@@ -73,7 +78,9 @@ body{font-family:Arial,sans-serif;padding:4px 8px;display:flex;flex-direction:co
 <button class="btnBesar btnMapel" onclick="pilihMapel('IPAS')">🔬 IPAS</button>
 <button class="btnBesar btnMapel" onclick="pilihMapel('Pancasila')">🇮🇩 Pancasila</button>
 <button class="btnBesar btnMapel" onclick="pilihMapel('PAI')">🕌 PAI - Agama Islam</button>
+<button class="btnBesar btnMapel" onclick="pilihMapel('Tahsin - Tahfiz')">📖 Tahsin - Tahfiz<br><span style="font-size:11px">Huruf Hijaiyah + Hafalan</span></button>
 <button class="btnBesar btnMapel" onclick="pilihMapel('PJOK')">⚽ PJOK</button>
+<button class="btnBesar btnMapel" onclick="pilihMapel('UKS')">🏥 UKS<br><span style="font-size:11px">Kesehatan + Pertolongan Pertama</span></button>
 <button class="btnBesar btnMapel" onclick="pilihMapel('Seni Budaya')">🎨 Seni Budaya</button>
 <button class="btnBesar btnMapel" onclick="pilihMapel('Bahasa Inggris')">🔤 Bahasa Inggris</button>
 <button class="btnBesar btnBanjar" onclick="pilihMapel('Bahasa Banjar')">🗣️ Bahasa Banjar<br><span style="font-size:11px">Peribahasa + Pantun</span></button>
@@ -112,7 +119,6 @@ body{font-family:Arial,sans-serif;padding:4px 8px;display:flex;flex-direction:co
 <div id="nilaiBox"><h2 id="nilaiAngka"></h2><p id="nilaiDetail"></p><button onclick="tutupNilai()" style="padding:9px 24px;border-radius:10px;font-weight:900;margin-top:8px;background:#00ff88;border:2px solid #111;cursor:pointer">Tutup ✖️</button></div>
 <div style="width:100%;max-width:860px;text-align:center;margin:10px 0 6px;font-size:12px;font-weight:700;color:#ffffff;opacity:0.9">Wahyu Aji, S.Pd.Jas</div>
 <script>
-// === TAMBAHAN MUSIK LEMBUT - TIDAK MERUBAH KODE LAMA ===
 let musikOn=false, musikCtx=null, musikTimer=null, musikIdx=0;
 let musikNada=[523.25,587.33,659.25,783.99,659.25,587.33,523.25,0,392.00,523.25,659.25,783.99,0,659.25,587.33,523.25];
 function mainNada(freq){
@@ -137,8 +143,6 @@ function toggleMusik(){
     btn.innerText='🎵 Musik Lembut: OFF - Klik untuk ON'; btn.classList.remove('on');
   }
 }
-// === AKHIR TAMBAHAN MUSIK ===
-
 function buatAngka(soal,benar,pendek){
   benar=Math.round(benar);
   let s1=benar+1,s2=benar-1; if(s2<0)s2=benar+2;
@@ -185,40 +189,197 @@ let PERIBAHASA=[
 ["Baik hati, banyak kawan","Orang yang baik hati, banyak temannya","Orang yang jahat banyak temannya","Orang yang sombong banyak temannya"],
 ];
 let PANTUN=[
-["Jalan-jalan ka Pasar Terapung,\nMalihat jukung bajajar,\nRajin-rajinlah balajar,\nSupaya jadi urang pintar.",
- "Supaya rajin belajar agar jadi orang pintar","Supaya rajin ke pasar","Supaya rajin naik jukung"],
-["Ka Banjarmasin naik jukung,\nMambawa wadai lawan roti,\nKalau ikam handak pintar,\nRajinlah balajar tiada henti.",
- "Rajin belajar tiada henti agar pintar","Rajin naik jukung","Rajin makan wadai"],
-["Pagi-pagi tulak ka sakulah,\nMambawa buku lawan pensil,\nHormatilah guru wan abah umma,\nSupaya hidup jadi berhasil.",
- "Hormati guru, ayah, dan ibu agar hidup berhasil","Hormati teman saja","Tidak perlu hormat guru"],
-["Burung tiung hinggap di batang,\nBatangnya tinggi di pinggir sungai,\nJanganlah ikam suka bapandir,\nBapandir itu kada baik.",
- "Jangan suka berbohong, karena berbohong itu tidak baik","Jangan suka makan","Jangan suka tidur"],
-["Buah rambutan buah durian,\nDibawa dari kampung halaman,\nKalau ikam handak pintar,\nJangan malas-malas balajaran.",
- "Jangan malas belajar agar pintar","Jangan malas makan","Jangan malas tidur"],
-["Manisnya wadai apam,\nDimakan lawan banyu teh,\nKalau ikam handak selamat,\nJangan lupa bakawan baik.",
- "Berkawan baik agar selamat","Berkawan jahat agar selamat","Tidak perlu berkawan"],
-["Ka pasar nukar iwak,\nIwaknya ganal banar,\nKalau ikam handak kaya,\nRajin bagawi kada malas.",
- "Rajin bekerja dan tidak malas agar kaya","Malas bekerja agar kaya","Tidur saja agar kaya"],
-["Bulan purnama terang banar,\nMenyinari kampung halaman,\nRajin-rajinlah balajar,\nSupaya jadi kebanggaan.",
- "Rajin belajar agar jadi kebanggaan","Rajin tidur agar jadi kebanggaan","Rajin bermain agar jadi kebanggaan"],
-["Naik jukung ka Martapura,\nMalihat intan ba-kilau,\nJanganlah ikam sombong,\nSombong itu kada baik.",
- "Jangan sombong, karena sombong itu tidak baik","Harus sombong","Sombong itu baik"],
-["Pagi hari makan wadai,\nWadainya manis banar,\nKalau ikam sayang kawan,\nJangan suka bakalahi.",
- "Kalau sayang teman, jangan suka berkelahi","Kalau sayang teman, harus berkelahi","Kalau sayang teman, harus marah"],
-["Jalan-jalan ka Sungai Barito,\nMalihat kapal ganal banar,\nKalau ikam handak pintar,\nBacalah buku tiada henti.",
- "Baca buku tiada henti agar pintar","Main saja agar pintar","Tidur saja agar pintar"],
-["Bunga melati bunga mawar,\nHarumnya sampai ka mana-mana,\nKalau ikam handak pintar,\nHormati guru wan orang tua.",
- "Hormati guru dan orang tua agar pintar","Tidak perlu hormat guru","Hormati teman saja"],
-["Ka huma mananam padi,\nPadinya tumbuh subur,\nKalau ikam handak pandai,\nJangan lupa rajin baguru.",
- "Rajin berguru / belajar agar pandai","Malas berguru agar pandai","Tidak perlu berguru"],
-["Iwak papuyu di dalam rawa,\nRawanya dalam banar,\nKalau ikam handak selamat,\nDengarilah nasehat orang tua.",
- "Dengarkan nasehat orang tua agar selamat","Jangan dengar nasehat orang tua","Dengar nasehat teman saja"],
-["Burung pipit hinggap di dahan,\nDahannya halus banar,\nKalau ikam handak sukses,\nRajin balajar wan berdoa.",
- "Rajin belajar dan berdoa agar sukses","Malas belajar agar sukses","Tidak perlu berdoa"],
+["Jalan-jalan ka Pasar Terapung,\nMalihat jukung bajajar,\nRajin-rajinlah balajar,\nSupaya jadi urang pintar.","Supaya rajin belajar agar jadi orang pintar","Supaya rajin ke pasar","Supaya rajin naik jukung"],
+["Ka Banjarmasin naik jukung,\nMambawa wadai lawan roti,\nKalau ikam handak pintar,\nRajinlah balajar tiada henti.","Rajin belajar tiada henti agar pintar","Rajin naik jukung","Rajin makan wadai"],
+["Pagi-pagi tulak ka sakulah,\nMambawa buku lawan pensil,\nHormatilah guru wan abah umma,\nSupaya hidup jadi berhasil.","Hormati guru, ayah, dan ibu agar hidup berhasil","Hormati teman saja","Tidak perlu hormat guru"],
+["Burung tiung hinggap di batang,\nBatangnya tinggi di pinggir sungai,\nJanganlah ikam suka bapandir,\nBapandir itu kada baik.","Jangan suka berbohong, karena berbohong itu tidak baik","Jangan suka makan","Jangan suka tidur"],
+["Buah rambutan buah durian,\nDibawa dari kampung halaman,\nKalau ikam handak pintar,\nJangan malas-malas balajaran.","Jangan malas belajar agar pintar","Jangan malas makan","Jangan malas tidur"],
+["Manisnya wadai apam,\nDimakan lawan banyu teh,\nKalau ikam handak selamat,\nJangan lupa bakawan baik.","Berkawan baik agar selamat","Berkawan jahat agar selamat","Tidak perlu berkawan"],
+["Ka pasar nukar iwak,\nIwaknya ganal banar,\nKalau ikam handak kaya,\nRajin bagawi kada malas.","Rajin bekerja dan tidak malas agar kaya","Malas bekerja agar kaya","Tidur saja agar kaya"],
+["Bulan purnama terang banar,\nMenyinari kampung halaman,\nRajin-rajinlah balajar,\nSupaya jadi kebanggaan.","Rajin belajar agar jadi kebanggaan","Rajin tidur agar jadi kebanggaan","Rajin bermain agar jadi kebanggaan"],
+["Naik jukung ka Martapura,\nMalihat intan ba-kilau,\nJanganlah ikam sombong,\nSombong itu kada baik.","Jangan sombong, karena sombong itu tidak baik","Harus sombong","Sombong itu baik"],
+["Pagi hari makan wadai,\nWadainya manis banar,\nKalau ikam sayang kawan,\nJangan suka bakalahi.","Kalau sayang teman, jangan suka berkelahi","Kalau sayang teman, harus berkelahi","Kalau sayang teman, harus marah"],
+["Jalan-jalan ka Sungai Barito,\nMalihat kapal ganal banar,\nKalau ikam handak pintar,\nBacalah buku tiada henti.","Baca buku tiada henti agar pintar","Main saja agar pintar","Tidur saja agar pintar"],
+["Bunga melati bunga mawar,\nHarumnya sampai ka mana-mana,\nKalau ikam handak pintar,\nHormati guru wan orang tua.","Hormati guru dan orang tua agar pintar","Tidak perlu hormat guru","Hormati teman saja"],
+["Ka huma mananam padi,\nPadinya tumbuh subur,\nKalau ikam handak pandai,\nJangan lupa rajin baguru.","Rajin berguru / belajar agar pandai","Malas berguru agar pandai","Tidak perlu berguru"],
+["Iwak papuyu di dalam rawa,\nRawanya dalam banar,\nKalau ikam handak selamat,\nDengarilah nasehat orang tua.","Dengarkan nasehat orang tua agar selamat","Jangan dengar nasehat orang tua","Dengar nasehat teman saja"],
+["Burung pipit hinggap di dahan,\nDahannya halus banar,\nKalau ikam handak sukses,\nRajin balajar wan berdoa.","Rajin belajar dan berdoa agar sukses","Malas belajar agar sukses","Tidak perlu berdoa"],
 ];
 function genSoal(k,mapel,smt,i){
   let jenis=i%5;
   let pendek=(jenis<2);
+  if(mapel==='UKS'){
+    if(pendek){
+      if(k<=2) return dariPasangan([
+        ["UKS artinya ...","Usaha Kesehatan Sekolah","Usaha Kue Sekolah","Unit Kerja Sekolah"],
+        ["Kalau sakit di sekolah, kita pergi ke ...","UKS","Kantin","Perpustakaan"],
+        ["Sebelum makan, kita harus ...","Cuci tangan pakai sabun","Langsung makan","Tidur dulu"],
+        ["Gigi supaya tidak sakit, kita harus ...","Sikat gigi 2 kali sehari","Makan permen terus","Tidak sikat gigi"],
+        ["Kalau jatuh dan lutut lecet, kita ...","Cuci luka, lalu beri obat dan plester","Biarkan saja","Gosok dengan tanah"],
+        ["Minum air putih yang baik adalah ...","Air matang / air bersih","Air kotor","Air es terus"],
+        ["Sampah dibuang ke ...","Tempat sampah","Sembarangan","Di bawah meja"],
+        ["Agar badan sehat, kita harus ...","Makan makanan bergizi dan olahraga","Jajan sembarangan","Begadang"],
+        ["Kalau batuk, sebaiknya ...","Tutup mulut dengan siku / masker","Batuk ke arah teman","Tidak peduli"],
+        ["Jajan yang sehat adalah ...","Buah dan makanan bersih","Jajanan berdebu","Jajanan kadaluarsa"],
+        ["Agar tidak sakit perut, kita ...","Cuci tangan sebelum makan","Makan dengan tangan kotor","Makan makanan basi"],
+        ["Kuku panjang harus ...","Dipotong","Dibiarkan","Digigit"],
+        ["Kalau mata kena debu, kita ...","Cuci dengan air bersih","Gosok kuat-kuat","Biarkan saja"],
+        ["Tidur yang cukup untuk anak SD adalah ...","Tidur lebih awal, bangun segar","Begadang main HP","Tidur siang saja"],
+      ],true);
+      if(k===3||k===4) return dariPasangan([
+        ["UKS di sekolah berfungsi untuk ...","Menolong siswa yang sakit dan menjaga kesehatan","Tempat bermain","Tempat jualan"],
+        ["Alat untuk mengukur suhu badan adalah ...","Termometer","Penggaris","Timbangan"],
+        ["Luka lecet yang benar ditolong dengan ...","Dibersihkan, diberi obat luka, ditutup plester / kasa","Diberi tanah","Dibiarkan berdarah"],
+        ["Kalau teman mimisan, kita ...","Suruh duduk, tunduk sedikit, pencet hidung, lapor guru","Suruh lari-lari","Suruh tiduran telentang"],
+        ["Makanan bergizi seimbang berisi ...","Karbohidrat, protein, sayur, buah, susu","Hanya permen","Hanya kerupuk"],
+        ["Agar tidak demam berdarah, kita harus ...","Menguras bak, menutup penampungan air, mengubur barang bekas - 3M","Membiarkan air tergenang","Membuang sampah sembarangan"],
+        ["Kalau ada teman pingsan, kita ...","Panggil guru / petugas UKS, jangan dikerumuni","Goyang-goyang badannya","Diberi makan pedas"],
+        ["Cara cuci tangan yang benar adalah ...","Pakai sabun, gosok telapak, punggung tangan, sela jari, bilas air bersih","Cuma kena air saja","Tidak perlu sabun"],
+        ["Jajan di kantin yang sehat adalah ...","Makanan tertutup, bersih, tidak basi","Makanan terbuka berdebu","Makanan sudah kadaluarsa"],
+        ["Agar gigi kuat, kita kurangi ...","Makanan manis dan minuman bersoda","Sayur dan buah","Susu dan ikan"],
+        ["Kalau perut sakit karena jajan sembarangan, kita ...","Istirahat di UKS dan lapor guru","Tetap jajan lagi","Minum air kotor"],
+        ["Siswa piket UKS tugasnya ...","Membantu menjaga kebersihan dan menolong yang sakit bersama guru","Mengobati sendiri tanpa guru","Main di UKS"],
+      ],true);
+      return dariPasangan([
+        ["Pertolongan pertama untuk luka bakar ringan adalah ...","Aliri air bersih yang mengalir, jangan dioles pasta gigi","Olesi pasta gigi","Tutup rapat dengan plastik"],
+        ["Pertolongan pertama untuk keseleo adalah ...","Istirahat, kompres dingin, jangan dipijat keras","Dipijat keras","Dipaksa jalan terus"],
+        ["Kalau ada teman kejang, kita ...","Jauhkan benda berbahaya, panggil guru, jangan masukkan apa-apa ke mulut","Pegang lidahnya","Beri minum paksa"],
+        ["Tanda-tanda dehidrasi adalah ...","Mulut kering, lemas, jarang buang air kecil","Segar dan kuat","Mata berbinar"],
+        ["Cara mencegah diare adalah ...","Cuci tangan, makan makanan bersih, minum air matang","Makan makanan basi","Minum air mentah"],
+        ["PHBS artinya ...","Perilaku Hidup Bersih dan Sehat","Perilaku Hidup Boros dan Santai","Perilaku Hidup Bebas dan Sembarangan"],
+        ["Kalau ada sampah di selokan, akibatnya ...","Air mampet, jadi sarang nyamuk, banjir","Sekolah jadi bersih","Air jadi jernih"],
+        ["Isi kotak P3K di UKS adalah ...","Plester, kasa, obat luka, termometer, sarung tangan","Mainan dan permen","Buku dan pensil"],
+        ["Kalau teman keracunan jajan, kita ...","Segera lapor guru, bawa ke UKS, jangan beri obat sembarangan","Beri obat sendiri","Biarkan saja"],
+        ["Agar tidak sakit maag, kita ...","Makan teratur, tidak telat makan","Sering telat makan","Makan pedas terus"],
+      ],true);
+    }
+    if(jenis===2||jenis===3){
+      if(k<=2) return dariPasangan([
+        ["Siti jatuh di halaman. Lututnya lecet dan berdarah sedikit. Apa yang harus Siti lakukan?","Ke UKS, luka dicuci air bersih, diberi obat, ditutup plester, lalu lapor guru","Dibiarkan berdarah dan main lagi","Gosok luka dengan tanah"],
+        ["Budi jajan di depan sekolah. Jajanannya terbuka dan banyak lalat. Apa akibatnya?","Bisa sakit perut karena makanan kotor dan ada kuman","Badan jadi kuat","Tidak apa-apa"],
+        ["Aisyah batuk. Ia menutup mulut dengan siku dan memakai masker. Sikap Aisyah ...","Benar, karena tidak menularkan batuk ke teman","Salah, harus batuk ke arah teman","Salah, harus tidak pakai masker"],
+        ["Setiap pagi, kelas 1 piket membersihkan kelas. Mereka menyapu dan membuang sampah. Apa manfaatnya?","Kelas bersih, tidak ada kuman, belajar jadi nyaman","Kelas jadi kotor","Belajar jadi malas"],
+        ["Andi suka makan permen setiap hari dan tidak sikat gigi. Apa yang terjadi?","Giginya bisa berlubang dan sakit","Giginya jadi putih","Tidak ada apa-apa"],
+        ["Sebelum makan siang, Ibu Guru menyuruh semua cuci tangan. Mengapa?","Agar kuman di tangan hilang dan tidak masuk ke makanan","Agar tangan basah","Agar antre lama"],
+      ]);
+      if(k===3||k===4) return dariPasangan([
+        ["Rina mimisan di kelas. Temannya panik. Apa pertolongan yang benar untuk Rina?","Duduk, kepala sedikit menunduk, pencet hidung 5-10 menit, bernapas lewat mulut, lapor guru","Tiduran telentang dan angkat kaki","Suruh lari keliling lapangan"],
+        ["Di sekolah ada bak air yang tidak ditutup. Banyak jentik nyamuk. Apa yang harus dilakukan?","Menguras bak, menutup penampungan air, mengubur barang bekas - 3M Plus","Membiarkan saja","Menambah air kotor"],
+        ["Budi sakit perut setelah jajan sembarangan. Di UKS, petugas memberi air putih dan menyuruh istirahat. Mengapa Budi tidak boleh diberi obat sembarangan?","Karena obat harus dari petugas / guru / orang tua, obat sembarangan bisa berbahaya","Karena obat tidak penting","Karena Budi tidak sakit"],
+        ["Kelas 4 mengadakan kerja bakti membersihkan selokan. Apa manfaatnya?","Selokan bersih, air lancar, tidak ada sarang nyamuk, tidak banjir","Selokan jadi mampet","Nyamuk jadi banyak"],
+        ["Siti selalu membawa bekal dari rumah. Bekalnya nasi, sayur, telur, dan buah. Bekal Siti ...","Sehat dan bergizi seimbang","Tidak sehat","Membuat sakit"],
+        ["Ahmad tidak cuci tangan setelah main tanah, lalu langsung makan. Apa risikonya?","Kuman masuk ke tubuh, bisa diare dan sakit perut","Tidak ada risiko","Tangan jadi bersih"],
+      ]);
+      return dariPasangan([
+        ["Andi bermain bola dan keseleo kakinya. Kakinya bengkak. Apa pertolongan pertama yang benar?","Istirahat, jangan dipaksa jalan, kompres dingin, bawa ke UKS / guru","Dipijat keras-keras","Dipaksa lari lagi"],
+        ["Ada teman yang pingsan di upacara karena kepanasan dan belum sarapan. Apa yang dilakukan?","Pindahkan ke tempat teduh, longgarkan baju, panggil guru / UKS, jangan dikerumuni","Dikerumuni ramai-ramai","Diberi makan pedas"],
+        ["Di kantin ada makanan yang sudah basi dan berbau. Apa yang harus dilakukan siswa?","Tidak membeli, lapor guru / petugas kantin","Tetap membeli karena murah","Makan diam-diam"],
+        ["Fajar sering begadang main HP. Di sekolah ia mengantuk dan lemas. Apa nasihat yang benar?","Tidur lebih awal, kurangi main HP malam, makan teratur","Terus begadang","Tidak perlu tidur"],
+        ["Sekolah mengadakan pemeriksaan gigi dan kuku. Mengapa?","Agar tahu gigi berlubang, kuku kotor, dan bisa dicegah sejak dini","Agar siswa takut","Tidak ada manfaatnya"],
+        ["Temanmu luka kena paku berkarat. Apa yang harus dilakukan?","Cuci luka, tutup dengan kasa, segera ke UKS / Puskesmas, lapor guru","Biarkan saja","Olesi tanah"],
+      ]);
+    }
+    if(k<=2) return dariPasangan([
+      ["Pada hari Senin, Budi tidak sarapan. Saat upacara, Budi pusing dan hampir pingsan. Guru membawa Budi ke UKS. Di UKS, Budi diberi air putih dan disuruh istirahat. Setelah itu, Budi merasa lebih baik.\nMengapa Budi pusing dan apa pelajarannya?","Karena Budi tidak sarapan, badan lemas dan kurang energi. Pelajarannya: sarapan dulu sebelum sekolah, makan makanan bergizi, dan minum air putih","Karena Budi terlalu banyak sarapan. Pelajarannya: jangan sarapan","Karena Budi main HP. Pelajarannya: main HP terus"],
+      ["Di kelas 1 ada kotak P3K. Isinya plester, kasa, obat luka, dan termometer. Suatu hari, Siti jatuh dan lututnya lecet. Ibu Guru mengambil kotak P3K dan menolong Siti.\nApa gunanya kotak P3K dan mengapa tidak boleh main-main dengan isinya?","Kotak P3K untuk pertolongan pertama kalau ada yang luka / sakit. Tidak boleh dibuat main karena obat dan alatnya harus steril dan siap dipakai saat darurat","Kotak P3K untuk mainan. Boleh dibuat main","Kotak P3K tidak ada gunanya"],
+      ["Aisyah rajin cuci tangan, sikat gigi, dan makan buah. Ia jarang sakit. Temannya, Andi, jarang cuci tangan dan suka jajan sembarangan. Andi sering sakit perut.\nApa bedanya Aisyah dan Andi?","Aisyah berperilaku hidup bersih dan sehat, jadi jarang sakit. Andi tidak menjaga kebersihan, jadi sering sakit perut","Tidak ada bedanya","Andi lebih sehat dari Aisyah"],
+    ]);
+    if(k===3||k===4) return dariPasangan([
+      ["Di sekolah ada program 3M Plus. Siswa dan guru menguras bak mandi, menutup tempat air, dan mengubur kaleng bekas. Mereka juga membersihkan selokan.\nMengapa program itu dilakukan dan apa manfaatnya?","Untuk mencegah nyamuk demam berdarah berkembang biak di air tergenang. Manfaatnya: sekolah bersih, tidak ada jentik nyamuk, siswa tidak sakit DBD","Untuk membuat sekolah kotor. Manfaatnya: nyamuk jadi banyak","Untuk bermain air. Manfaatnya: basah-basahan"],
+      ["Rina membawa bekal nasi, ayam, sayur, dan buah. Budi membawa uang jajan dan membeli mie pedas dan minuman bersoda setiap hari. Setelah sebulan, Budi sering sakit perut dan giginya sakit.\nMengapa Budi sakit dan apa yang harus dilakukan Budi?","Karena Budi sering makan pedas, bersoda, dan jajan sembarangan. Budi harus makan makanan bergizi seimbang, kurangi pedas dan soda, dan sikat gigi","Karena Budi tidak bawa bekal. Harus tetap jajan pedas","Karena Rina bawa bekal. Harus ejek Rina"],
+      ["Saat istirahat, Andi jatuh dari ayunan. Kepalanya benjol dan ia menangis. Temannya langsung lapor guru. Guru membawa Andi ke UKS, mengompres dingin, dan menelepon orang tua Andi.\nApakah tindakan teman Andi benar dan mengapa?","Benar, karena kalau ada yang jatuh dan benjol, harus cepat lapor guru dan dibawa ke UKS, jangan ditangani sendiri sembarangan","Salah, harus dibiarkan saja","Salah, harus dipijat kepalanya"],
+    ]);
+    return dariPasangan([
+      ["Di SDN Kayakah ada piket UKS. Setiap hari ada 2 siswa piket yang membantu guru UKS. Mereka mencatat siswa yang sakit, menjaga kebersihan UKS, dan mengingatkan teman cuci tangan.\nApa tugas piket UKS dan mengapa harus ada guru yang mendampingi?","Tugasnya membantu menjaga UKS dan menolong sesuai arahan guru. Harus ada guru karena siswa tidak boleh memberi obat sendiri, obat dan tindakan harus dari guru / petugas","Tugasnya mengobati sendiri tanpa guru","Tugasnya bermain di UKS"],
+      ["Fajar luka bakar ringan karena kena air panas di rumah. Ibunya mengaliri luka dengan air bersih yang mengalir, tidak mengoles pasta gigi, dan membawa Fajar ke Puskesmas.\nApakah tindakan ibu Fajar benar dan mengapa?","Benar, karena luka bakar harus dialiri air bersih yang mengalir, jangan dioles pasta gigi / odol, dan harus dibawa ke petugas kesehatan","Salah, harus dioles pasta gigi","Salah, harus dibiarkan saja"],
+      ["Pada musim hujan, banyak siswa batuk dan pilek. Sekolah mengadakan penyuluhan: cuci tangan, pakai masker kalau batuk, makan bergizi, dan istirahat cukup. Siswa yang sakit disuruh istirahat di rumah.\nMengapa siswa yang sakit disuruh istirahat di rumah?","Agar cepat sembuh dan tidak menularkan batuk / pilek ke teman. Istirahat, makan bergizi, dan minum air putih membantu sembuh","Agar tidak belajar","Agar bisa main HP"],
+    ]);
+  }
+  if(mapel==='Tahsin - Tahfiz'){
+    if(pendek){
+      if(k<=2) return dariPasangan([
+        ["Huruf hijaiyah ini bunyinya apa?\n\nا","Alif","Ba","Ta"],
+        ["Huruf hijaiyah ini bunyinya apa?\n\nب","Ba","Ta","Jim"],
+        ["Huruf hijaiyah ini bunyinya apa?\n\nت","Ta","Ba","Tsa"],
+        ["Huruf hijaiyah ini bunyinya apa?\n\nث","Tsa","Ba","Ta"],
+        ["Huruf hijaiyah ini bunyinya apa?\n\nج","Jim","Ha","Kha"],
+        ["Huruf hijaiyah ini bunyinya apa?\n\nح","Ha","Jim","Kha"],
+        ["Huruf hijaiyah ini bunyinya apa?\n\nم","Mim","Nun","Wawu"],
+        ["Huruf hijaiyah ini bunyinya apa?\n\nن","Nun","Mim","Wawu"],
+        ["Lafal ini dibaca ...\n\nبِسْمِ","Bismi","Basma","Basmi"],
+        ["Lafal ini dibaca ...\n\nالْحَمْدُ","Alhamdu","Alhamdi","Alhamda"],
+        ["Harakat fathah bunyinya ...","A","I","U"],
+        ["Harakat kasrah bunyinya ...","I","A","U"],
+        ["Harakat dhammah bunyinya ...","U","A","I"],
+        ["Huruf ini dibaca panjang jika ada ...\n\nا","Alif sesudah fathah","Ba sesudah kasrah","Ta sesudah dhammah"],
+      ],true);
+      if(k===3||k===4) return dariPasangan([
+        ["Huruf hijaiyah ini bunyinya apa?\n\nص","Shad","Sin","Dhad"],
+        ["Huruf hijaiyah ini bunyinya apa?\n\nض","Dhad","Shad","Tha"],
+        ["Huruf hijaiyah ini bunyinya apa?\n\nط","Tha","Zha","Dhad"],
+        ["Huruf hijaiyah ini bunyinya apa?\n\nظ","Zha","Tha","Ain"],
+        ["Huruf hijaiyah ini bunyinya apa?\n\nع","Ain","Ghain","Fa"],
+        ["Huruf hijaiyah ini bunyinya apa?\n\nغ","Ghain","Ain","Fa"],
+        ["Lafal ini dibaca ...\n\nقُلْ","Qul","Qil","Qal"],
+        ["Lafal ini dibaca ...\n\nمِنْ","Min","Man","Mun"],
+        ["Tanwin fathah ( ً ) bunyinya ...","An","In","Un"],
+        ["Tanwin kasrah ( ٍ ) bunyinya ...","In","An","Un"],
+        ["Tanwin dhammah ( ٌ ) bunyinya ...","Un","An","In"],
+        ["Bacaan ini ada hukum ...\n\nمِنْ رَبِّهِمْ","Idgham Bilaghunnah","Ikhfa","Idzhar"],
+      ],true);
+      return dariPasangan([
+        ["Huruf hijaiyah ini bunyinya apa?\n\nخ","Kha","Ha","Jim"],
+        ["Huruf hijaiyah ini bunyinya apa?\n\nق","Qaf","Kaf","Fa"],
+        ["Huruf hijaiyah ini bunyinya apa?\n\nك","Kaf","Qaf","Lam"],
+        ["Lafal ini dibaca ...\n\nالرَّحْمَٰنِ","Ar-Rahmani","Al-Rahmani","Ar-Rahmana"],
+        ["Mad thabi'i dibaca panjang ...","2 harakat","1 harakat","6 harakat"],
+        ["Mad wajib muttashil dibaca panjang ...","4 / 5 harakat","2 harakat","1 harakat"],
+        ["Hukum nun sukun bertemu Ba ( ب ) adalah ...","Iqlab","Idgham","Ikhfa"],
+        ["Hukum mim sukun bertemu Mim ( م ) adalah ...","Idgham Mimi","Ikhfa Syafawi","Idzhar Syafawi"],
+      ],true);
+    }
+    if(jenis===2||jenis===3){
+      if(k<=2) return dariPasangan([
+        ["Bacalah dengan tartil:\n\nبِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\n\nArtinya ...","Dengan nama Allah Yang Maha Pengasih, Maha Penyayang","Segala puji bagi Allah","Katakanlah, Dialah Allah Yang Maha Esa"],
+        ["Bacalah:\n\nالْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ\n\nAyat ini ada di surah ...","Al-Fatihah","Al-Ikhlas","An-Nas"],
+        ["Bacalah:\n\nقُلْ هُوَ اللَّهُ أَحَدٌ\n\nArtinya ...","Katakanlah, Dialah Allah Yang Maha Esa","Dengan nama Allah Yang Maha Pengasih","Segala puji bagi Allah Tuhan semesta alam"],
+        ["Aisyah membaca Al-Qur'an dengan pelan, jelas, dan tidak terburu-buru.\nCara membaca Aisyah disebut ...","Tartil","Tergesa-gesa","Berteriak"],
+        ["Sebelum membaca Al-Qur'an, kita membaca ...","Ta'awudz - A'udzu billahi minasy syaithanir rajiim","Hamdalah saja","Syahadat saja"],
+        ["Bacaan basmalah adalah ...","Bismillahirrahmanirrahim","Alhamdulillah","Subhanallah"],
+      ]);
+      if(k===3||k===4) return dariPasangan([
+        ["Bacalah:\n\nإِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ\n\nSurah ini adalah ...","Al-Kautsar","Al-Fil","Al-Ma'un"],
+        ["Bacalah:\n\nوَالْعَصْرِ\n\nArtinya ...","Demi masa","Demi waktu Dhuha","Demi malam"],
+        ["Bacalah:\n\nتَبَّتْ يَدَا أَبِي لَهَبٍ\n\nSurah ini adalah ...","Al-Lahab","Al-Ikhlas","Al-Falaq"],
+        ["Ahmad menghafal surah Al-Ikhlas. Ia menghafal 1 ayat setiap hari, lalu mengulang hafalan lama.\nCara menghafal Ahmad yang benar adalah ...","Menghafal sedikit-sedikit dan mengulang hafalan lama","Menghafal semua sekaligus tanpa mengulang","Menghafal tanpa melihat huruf"],
+        ["Nun sukun bertemu huruf Ya ( ي ) dibaca ...","Idgham Bighunnah - dengung","Idzhar - jelas","Iqlab - ganti Mim"],
+        ["Bacalah:\n\nمِنْ شَرِّ\n\nHukum bacaannya adalah ...","Ikhfa - samar / dengung","Idzhar - jelas","Idgham - masuk"],
+      ]);
+      return dariPasangan([
+        ["Bacalah:\n\nوَالضُّحَىٰ\n\nArtinya ...","Demi waktu Dhuha","Demi masa","Demi malam apabila telah sunyi"],
+        ["Bacalah:\n\nأَلَمْ نَشْرَحْ لَكَ صَدْرَكَ\n\nSurah ini adalah ...","Asy-Syarh","Ad-Dhuha","At-Tin"],
+        ["Bacalah:\n\nلِإِيلَافِ قُرَيْشٍ\n\nSurah ini adalah ...","Quraisy","Al-Fil","Al-Humazah"],
+        ["Hukum bacaan Qalqalah ada pada huruf ...","Qaf, Tha, Ba, Jim, Dal","Alif, Ba, Ta","Nun, Mim, Wawu"],
+        ["Contoh Qalqalah Kubra adalah ...","Huruf Qalqalah yang dibaca memantul kuat saat berhenti - contoh: أَحَدٌ","Huruf yang dibaca dengung","Huruf yang dibaca jelas"],
+        ["Siti menghafal Al-Qur'an. Sebelum menghafal, Siti berwudhu, duduk tenang, dan membaca Ta'awudz.\nSikap Siti adalah ...","Adab yang benar sebelum menghafal Al-Qur'an","Adab yang salah, harus sambil bermain","Tidak perlu wudhu"],
+      ]);
+    }
+    if(k<=2) return dariPasangan([
+      ["Bacalah dengan tartil surah Al-Fatihah ayat 1-2:\n\nبِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\nالْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ\n\nApa artinya dan mengapa kita membaca Basmalah dulu?","Artinya: Dengan nama Allah Yang Maha Pengasih, Maha Penyayang. Segala puji bagi Allah Tuhan semesta alam. Kita membaca Basmalah dulu karena kita memulai dengan nama Allah dan memohon pertolongan-Nya","Artinya: Katakanlah Dialah Allah. Kita membaca Basmalah karena wajib tidur","Artinya: Demi masa. Kita membaca Basmalah karena takut"],
+      ["Budi belajar Tahsin. Gurunya menyuruh Budi membaca huruf Ha ( ح ) dari tenggorokan, bukan Ha ( ه ) dari dada.\nMengapa harus dibedakan?","Karena Ha ( ح ) dan Ha ( ه ) adalah huruf yang berbeda makhrajnya. Kalau tertukar, artinya bisa berubah. Tahsin itu memperbaiki bacaan agar benar","Karena hurufnya sama saja, tidak perlu dibedakan","Karena Ha ( ح ) lebih sulit, jadi tidak perlu dipelajari"],
+      ["Aisyah menghafal surah An-Nas. Ia menghafal 1 ayat, lalu mengulang 10 kali, baru lanjut ayat berikutnya.\nCara Aisyah itu ...","Cara menghafal yang benar, karena sedikit-sedikit tapi diulang-ulang agar kuat","Cara yang salah, harus langsung hafal 1 surah","Cara yang salah, tidak boleh mengulang"],
+    ]);
+    if(k===3||k===4) return dariPasangan([
+      ["Bacalah surah Al-Ikhlas:\n\nقُلْ هُوَ اللَّهُ أَحَدٌ\nاللَّهُ الصَّمَدُ\nلَمْ يَلِدْ وَلَمْ يُولَدْ\nوَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ\n\nApa isi surah Al-Ikhlas itu?","Allah itu Maha Esa, Allah tempat bergantung, Allah tidak beranak dan tidak diperanakkan, dan tidak ada yang setara dengan-Nya","Allah itu banyak, Allah punya anak","Allah itu tidak ada"],
+      ["Ahmad membaca:\n\nمِنْ رَبِّهِمْ\nIa membaca Nun sukun bertemu Ra ( ر ) dengan masuk tanpa dengung.\nHukum bacaan Ahmad itu ...","Idgham Bilaghunnah, karena Nun sukun bertemu Ra dibaca masuk tanpa dengung","Idzhar, karena dibaca jelas","Ikhfa, karena dibaca samar"],
+      ["Siti membaca Al-Qur'an dengan cepat dan tidak jelas panjang pendeknya. Guru menegur Siti.\nApa nasihat yang benar untuk Siti?","Membaca dengan tartil, pelan, jelas panjang pendeknya, dan memperhatikan tajwid, karena Al-Qur'an harus dibaca dengan benar","Membaca lebih cepat lagi agar cepat selesai","Tidak perlu memperhatikan panjang pendek"],
+    ]);
+    return dariPasangan([
+      ["Bacalah surah Ad-Dhuha ayat 1-3:\n\nوَالضُّحَىٰ\nوَاللَّيْلِ إِذَا سَجَىٰ\nمَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ\n\nApa artinya?","Demi waktu Dhuha. Dan demi malam apabila telah sunyi. Tuhanmu tidak meninggalkanmu dan tidak membencimu","Demi masa, sesungguhnya manusia rugi","Demi waktu Subuh, Allah tidak tidur"],
+      ["Bacalah:\n\nإِنَّ مَعَ الْعُسْرِ يُسْرًا\nSurah Asy-Syarh ayat 6.\nApa artinya dan apa pelajarannya?","Artinya: Sesungguhnya bersama kesulitan ada kemudahan. Pelajarannya: jangan putus asa, karena setelah sulit pasti ada mudah dari Allah","Artinya: Allah tidak suka orang sabar. Pelajarannya: harus marah","Artinya: Orang kaya pasti bahagia. Pelajarannya: harus kaya"],
+      ["Fajar menghafal surah Al-Fil. Ia sering lupa ayat ke-3. Gurunya menyuruh Fajar mengulang ayat 1-3 bersama-sama setiap hari.\nMengapa harus diulang?","Karena mengulang membuat hafalan kuat dan tersambung. Hafalan yang tidak diulang akan mudah hilang","Karena mengulang membuat bosan, jadi tidak perlu","Karena hafalan tidak perlu diulang, cukup sekali"],
+    ]);
+  }
   if(mapel==='Bahasa Banjar'){
     let modeBanjar = i%3;
     if(pendek){
@@ -481,8 +642,9 @@ function kembaliMapel(){document.getElementById('layarSoal').style.display='none
 function pilihMapel(m){mapelDipilih=m; modeSemester='campuran';document.getElementById('btnSmt1').classList.remove('aktif');document.getElementById('btnCampuran').classList.add('aktif');document.getElementById('btnSmt2').classList.remove('aktif');document.getElementById('layarMapel').style.display='none';document.getElementById('layarSoal').style.display='block';document.getElementById('infoPilih').innerText="Kelas "+kelasDipilih+" • "+(m==='CAMPURAN'?"📚 Campuran 9 Mapel":m);daftar=ambilSoal();index=0;jawabanUser={};sudahNilai=false;tampil();}
 function pilihSemester(mode){modeSemester=mode;document.getElementById('btnSmt1').classList.remove('aktif');document.getElementById('btnCampuran').classList.remove('aktif');document.getElementById('btnSmt2').classList.remove('aktif');if(mode==='smt1')document.getElementById('btnSmt1').classList.add('aktif');if(mode==='campuran')document.getElementById('btnCampuran').classList.add('aktif');if(mode==='smt2')document.getElementById('btnSmt2').classList.add('aktif');daftar=ambilSoal();index=0;jawabanUser={};sudahNilai=false;document.getElementById('nilaiBox').style.display='none';document.getElementById('overlay').style.display='none';tampil();}
 function buatDE(s){if(s.d&&s.e)return;let benar=s[s.jawaban];let angka=parseInt(benar);if(!isNaN(angka)&&String(angka)===String(benar).trim()){let ada=[s.a,s.b,s.c];let d=angka+2,e=angka+3;while(ada.includes(String(d)))d++;ada.push(String(d));while(ada.includes(String(e)))e++;s.d=String(d);s.e=String(e);}else{s.d="Tidak tahu";s.e="Lainnya";}}
-function tampil(){let s=daftar[index];buatDE(s);document.getElementById('nomor').innerText="Soal "+(index+1)+" dari "+daftar.length+" ✨";let elSoal=document.getElementById('soal');elSoal.innerText=s.soal;if(s.pendek){elSoal.classList.add('pendek');}else{elSoal.classList.remove('pendek');}document.getElementById('btnA').innerText="A. "+s.a;document.getElementById('btnB').innerText="B. "+s.b;document.getElementById('btnC').innerText="C. "+s.c;document.getElementById('btnD').innerText="D. "+s.d;document.getElementById('btnE').innerText="E. "+s.e;
-["btnA","btnB","btnC","btnD","btnE"].forEach(id=>{let el=document.getElementById(id);el.style.background="";el.classList.remove('terpilih');});
+function isArab(t){return /[\u0600-\u06FF]/.test(t||'');}
+function tampil(){let s=daftar[index];buatDE(s);document.getElementById('nomor').innerText="Soal "+(index+1)+" dari "+daftar.length+" ✨";let elSoal=document.getElementById('soal');elSoal.innerText=s.soal;if(s.pendek){elSoal.classList.add('pendek');}else{elSoal.classList.remove('pendek');}if(isArab(s.soal)){elSoal.classList.add('arab');}else{elSoal.classList.remove('arab');}document.getElementById('btnA').innerText="A. "+s.a;document.getElementById('btnB').innerText="B. "+s.b;document.getElementById('btnC').innerText="C. "+s.c;document.getElementById('btnD').innerText="D. "+s.d;document.getElementById('btnE').innerText="E. "+s.e;
+["btnA","btnB","btnC","btnD","btnE"].forEach(id=>{let el=document.getElementById(id);el.style.background="";el.classList.remove('terpilih');el.classList.remove('arabBtn');if(isArab(el.innerText)) el.classList.add('arabBtn');});
 let data=jawabanUser[index];let pilih=data?data.pilih:null;let ragu=data?data.ragu:false;
 if(pilih){document.getElementById("btn"+pilih.toUpperCase()).classList.add('terpilih');}
 let btnRagu=document.getElementById('btnRagu');
@@ -502,4 +664,9 @@ function renderPanel(){let grid=document.getElementById('panelGrid');grid.innerH
 function acakSoal(){if(!confirm("Acak soal lagi? Semua jawaban akan dihapus dan kembali ke nomor 1."))return;daftar=ambilSoal();index=0;jawabanUser={};sudahNilai=false;document.getElementById('nilaiBox').style.display='none';document.getElementById('overlay').style.display='none';tampil();}
 function lihatNilai(){let total=daftar.length,benar=0,raguBenar=0,raguSalah=0,belum=0;for(let i=0;i<total;i++){let d=jawabanUser[i];if(!d)belum++;else if(d.pilih===daftar[i].jawaban){benar++;if(d.ragu)raguBenar++;}else if(d.ragu)raguSalah++;}let salah=total-benar;let nilai=Math.round(benar/total*100);sudahNilai=true;document.getElementById('overlay').style.display='block';document.getElementById('nilaiBox').style.display='block';document.getElementById('nilaiAngka').innerText="⭐ NILAI: "+nilai+" ⭐";document.getElementById('nilaiDetail').innerText="Kelas "+kelasDipilih+" • "+(mapelDipilih==='CAMPURAN'?"Campuran 9 Mapel":mapelDipilih)+"\nMode: "+(modeSemester==='smt1'?"Smt 1":modeSemester==='smt2'?"Smt 2":"Campuran Smt 1+2")+"\nBenar: "+benar+" | Salah: "+salah+" dari "+total+" soal\n(Belum dijawab: "+belum+" dihitung SALAH)\nRagu: "+(raguBenar+raguSalah)+" soal (Benar: "+raguBenar+", Salah: "+raguSalah+")"+(nilai>=80?"\n🎉 HEBAT SEKALI!":nilai>=60?"\n💪 SEMANGAT, SEDIKIT LAGI!":"\n📚 AYO BELAJAR LAGI!");tampil();}
 function tutupNilai(){document.getElementById('nilaiBox').style.display='none';document.getElementById('overlay').style.display='none';}
+// === PERBAIKAN KLIK - JANGAN DIHAPUS ===
+window.addEventListener('load',function(){
+  var o=document.getElementById('overlay'); if(o) o.style.display='none';
+  var n=document.getElementById('nilaiBox'); if(n) n.style.display='none';
+});
 </script></body></html>
