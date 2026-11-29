@@ -427,6 +427,5 @@ function bukaProfil(kunci){
 }
 window.addEventListener("load",async function(){ loadPIN(); renderGaleriGuru(); await loadLogo(); let a=null; try{a=localStorage.getItem("admin_kayakah");}catch(e){} if(a && daftarPIN[a]) adminLogin=a; updateTampilanAdmin(); await loadKegiatan(); loadPengumuman(); await loadGuruDariFirebase(); renderGaleriGuru(); isiDropdownLogin(); if(isKepsek()) tampilTabelPIN(); });
 </script>
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4667b210b81d416f976dec8b700cbf37"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
