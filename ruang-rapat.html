@@ -159,7 +159,7 @@ body{margin:0;background:#eee;padding-bottom:70px}
   <div id="areaLive" style="display:none">
     <div id="liveSama" class="liveSama tidak-live">
       <video id="videoGuru" autoplay playsinline muted style="display:none"></video>
-      <audio id="audioMonitor" autoplay playsinline></audio>
+      <audio id="audioMonitor" autoplay playsinline muted></audio>
       <div class="atasSama"><span style="font-size:24px;cursor:pointer" onclick="kembaliBeranda()">←</span><div class="avatarKecil" id="avatarKecil" onclick="lihatProfil()">G</div><div class="namaBox" onclick="lihatProfil()"><b id="namaGuruFull">Guru</b><br><small>Pengunjung: <span id="penontonHago">0</span> ›</small></div><div class="kananAtas"><button class="hostBtn" onclick="klikTombolHost()">👑 Host</button><span onclick="bagikanLive()">↗️</span><span onclick="bukaMenu()">☰</span></div></div>
       <div class="pillRow"><span class="pillKecil" onclick="lihatPeringkat()">No.99+</span><span class="pillKecil" onclick="lihatTimer()">⏱ <span id="timerLive">00:00</span></span><span class="pillKecil" id="pillSuara" onclick="toggleMicLive()">🔇 Diam</span><span class="pillKecil" id="btnEditJudulLive" style="margin-left:auto;display:none" onclick="editJudul()">Edit Judul</span></div>
       <div class="tengahSama" id="tengahTidakLive" onclick="lihatProfil()"><div class="avatarBesar" id="avatarBesar"><span id="avatarHago">G</span><span class="jamKecil">🕐</span></div><div style="margin-top:12px;font-size:16px;text-align:center">Host tidak sedang berada di kursi</div><div id="indikatorSuaraBesar" class="indikatorSuara diam" style="margin-top:10px"><span class="barSuara diam" id="barSuaraBesar"><span></span><span></span><span></span><span></span><span></span></span><span id="teksSuaraBesar">🔇 Diam - Mic OFF</span></div></div>
@@ -168,7 +168,7 @@ body{margin:0;background:#eee;padding-bottom:70px}
       <div class="kotakSambut" id="kotakSambut" onclick="lihatProfil()"><div class="fotoKecil" id="fotoKecil2">G</div><div><b id="namaSambutan">Guru</b><br>Selamat datang di Live SDN Kayakah!</div></div>
       <div class="kotakInfo" id="kotakInfo" style="display:none" onclick="bagikanLive()"><span>➡️</span><span><b>Bagikan Live ini</b><br>Supaya teman kelas ikut bergabung</span><span style="margin-left:auto">›</span></div>
       <div id="listKomenLive"></div>
-      <div class="bawahLive"><div class="bawahSama"><input id="inputKomenLive" placeholder="Tulis pesan..." onkeydown="if(event.key==='Enter') kirimKomenLive()"><button class="btnIcon" onclick="kirimKomenLive()">➡️</button></div><div class="barMicCam"><button class="tombolBawah off" id="btnMicHago" onclick="toggleMicLive()">🎤<small>Mic OFF</small></button><button class="tombolBawah off" id="btnCamHago" onclick="toggleCamLive()">📷<small>Cam OFF</small></button><button class="tombolBawah" id="btnFlipCam" onclick="gantiKamera()" title="Ganti Kamera">🔄</button><button class="tombolBawah" onclick="selesaiLive()" style="background:#FF4757">⏹️<small>Selesai Live</small></button></div></div>
+      <div class="bawahLive"><div class="bawahSama"><input id="inputKomenLive" placeholder="Tulis pesan..." onkeydown="if(event.key==='Enter') kirimKomenLive()"><button class="btnIcon" onclick="kirimKomenLive()">➡️</button></div><div class="barMicCam"><button class="tombolBawah off" id="btnMicHago" onclick="toggleMicLive()">🎤<small>Mic OFF</small></button><button class="tombolBawah off" id="btnCamHago" onclick="toggleCamLive()">📷<small>Cam OFF</small></button><button class="tombolBawah" id="btnFlipCam" onclick="gantiKamera()" title="Ganti Kamera">🔄</button><button class="tombolBawah" onclick="tesSuara()" style="background:#FFA502">🔊<small>Tes Suara</small></button><button class="tombolBawah" onclick="selesaiLive()" style="background:#FF4757">⏹️<small>Selesai Live</small></button></div></div>
     </div>
   </div>
   <div id="areaPesta" style="display:none;background:#1a1a1a;padding-bottom:140px">
@@ -279,8 +279,6 @@ body{margin:0;background:#eee;padding-bottom:70px}
   <div id="isiDaftarSandi"></div>
   <button onclick="tutupDaftarSandi()" style="background:#eee">Tutup</button>
 </div></div>
-
-<!-- ===== HANYA TAMBAHAN FIREBASE - YANG LAIN TIDAK DIRUBAH ===== -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
@@ -325,8 +323,6 @@ function pasangListenerFB(){
 }
 pasangListenerFB();
 </script>
-<!-- ===== SELESAI TAMBAHAN FIREBASE ===== -->
-
 <script>
 function simpanOtomatis(){ try{ var data={jumlahKursi:jumlahKursi,kursi:kursi,kunci:kunci,saya:saya,modeNaik:modeNaik,bolehOffMicSendiri:bolehOffMicSendiri,micOrang:micOrang,camOrang:camOrang,roomAktif:roomAktif?roomAktif.judul:null,sayaAdalahHost:sayaAdalahHost,anggota:ANGGOTA,komen:document.getElementById("listKomen")?document.getElementById("listKomen").innerHTML:"",undangan:daftarUndangan,waktu:new Date().toLocaleString("id-ID")}; localStorage.setItem("SDN_KAYAKAH_TERSIMPAN", JSON.stringify(data)); var bar=document.getElementById("barSimpan"); if(bar) bar.innerText="✅ TERSIMPAN OTOMATIS - "+data.waktu+" - Aman kalau listrik padam"; kirimKeFB(); }catch(e){} }
 function simpanManual(){ simpanOtomatis(); alert("✅ Sudah disimpan, Pak."); }
@@ -685,24 +681,36 @@ function setTandaSuara(bicara, level, paksaDiam){
     });
   }
 }
-function mulaiDeteksiSuara(){ if(!streamGuru) return; try{ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==="suspended") audioCtx.resume(); var src=audioCtx.createMediaStreamSource(streamGuru); analyser=audioCtx.createAnalyser(); analyser.fftSize=512; analyser.smoothingTimeConstant=0.6; src.connect(analyser); dataSuara=new Uint8Array(analyser.frequencyBinCount); if(intervalSuara) clearInterval(intervalSuara); intervalSuara=setInterval(function(){ if(!micNyala || !analyser){ setTandaSuara(false,0); return; } analyser.getByteFrequencyData(dataSuara); var total=0; for(var i=0;i<dataSuara.length;i++) total+=dataSuara[i]; var rata=total/dataSuara.length; var bicara = rata > 18; setTandaSuara(bicara, rata); },250); }catch(e){} }
+function mulaiDeteksiSuara(){ if(!streamGuru) return; try{ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==="suspended") audioCtx.resume(); var src; try{ src=audioCtx.createMediaStreamSource(streamGuru); }catch(e){ return; } analyser=audioCtx.createAnalyser(); analyser.fftSize=512; analyser.smoothingTimeConstant=0.6; src.connect(analyser); dataSuara=new Uint8Array(analyser.frequencyBinCount); if(intervalSuara) clearInterval(intervalSuara); intervalSuara=setInterval(function(){ if(!micNyala || !analyser){ setTandaSuara(false,0); return; } try{ analyser.getByteFrequencyData(dataSuara); }catch(e){ return; } var total=0; for(var i=0;i<dataSuara.length;i++) total+=dataSuara[i]; var rata=total/dataSuara.length; var bicara = rata > 12; setTandaSuara(bicara, rata); },200); }catch(e){} }
 function stopDeteksiSuara(){ if(intervalSuara) clearInterval(intervalSuara); intervalSuara=null; setTandaSuara(false,0,true); }
+function bersihkanTrackMati(){
+  if(!streamGuru) return;
+  streamGuru.getTracks().forEach(function(t){ if(t.readyState==="ended"){ try{ streamGuru.removeTrack(t); }catch(e){} } });
+}
 async function mintaMicSaja(){
   try{
-    if(streamGuru && streamGuru.getAudioTracks().length>0) return true;
+    bersihkanTrackMati();
+    if(streamGuru && streamGuru.getAudioTracks().some(t=>t.readyState==="live")){ streamGuru.getAudioTracks().forEach(t=>{ if(t.readyState==="live") t.enabled=true; }); return true; }
     var s = await navigator.mediaDevices.getUserMedia({audio:true, video:false});
     if(streamGuru){ s.getAudioTracks().forEach(t=>streamGuru.addTrack(t)); } else { streamGuru = s; }
     return true;
-  }catch(e){ alert("Pencet 'Allow while visiting the site' untuk Mic 1x saja, Pak."); return false; }
+  }catch(e){ alert("Pencet 'Allow while visiting the site' untuk Mic 1x saja, Pak. Kalau sudah pernah pencet Never allow, pencet gembok di atas, ubah Mic jadi Allow, lalu refresh."); return false; }
 }
 async function mintaCamSaja(){
   try{
-    if(streamGuru && streamGuru.getVideoTracks().length>0) return true;
+    bersihkanTrackMati();
+    if(streamGuru && streamGuru.getVideoTracks().some(t=>t.readyState==="live")){ streamGuru.getVideoTracks().forEach(t=>{ if(t.readyState==="live") t.enabled=true; }); var vv=document.getElementById("videoGuru"); if(vv){ vv.srcObject=streamGuru; vv.play().catch(()=>{}); } return true; }
     var s = await navigator.mediaDevices.getUserMedia({video:true, audio:false});
     if(streamGuru){ s.getVideoTracks().forEach(t=>streamGuru.addTrack(t)); } else { streamGuru = s; }
     var v=document.getElementById("videoGuru"); if(v){ v.srcObject=streamGuru; v.play().catch(()=>{}); }
     return true;
   }catch(e){ alert("Pencet 'Allow while visiting the site' untuk Kamera 1x saja, Pak."); return false; }
+}
+async function tesSuara(){
+  if(!micNyala){ alert("Nyalakan Mic dulu, Pak. Pencet Mic ON, lalu pencet Tes Suara lagi."); return; }
+  var a=document.getElementById("audioMonitor");
+  if(a && streamGuru){ a.muted=false; a.srcObject=streamGuru; a.volume=1; a.play().catch(()=>{}); alert("Sekarang ngomong, Pak. Bapak harus dengar suara sendiri 1 detik. Kalau dengar, Mic bagus. Setelah itu pencet Tes Suara lagi untuk matikan gema."); }
+  else if(a){ a.muted=true; a.srcObject=null; alert("Tes selesai - gema dimatikan lagi."); }
 }
 async function gantiKamera(){
   if(!camNyala){ alert("Nyalakan Cam dulu, baru pencet 🔄."); return; }
@@ -732,11 +740,11 @@ async function gantiKamera(){
     alert("Tidak bisa ganti kamera. Tetap pakai kamera ini.");
   }
 }
-async function toggleMicLive(){ if(!roomAktif) return; if(roomAktif.type==="Live" && !sayaAdalahHost) return alert("Di Live, Mic Guru saja. Kamu Siswa Pendengar, tulis komentar saja."); var a=document.getElementById("audioMonitor"); if(!micNyala){ var ok=await mintaMicSaja(); if(!ok) return; streamGuru.getAudioTracks().forEach(t=>t.enabled=true); micNyala=true; mulaiDeteksiSuara(); if(a){ a.srcObject=streamGuru; a.muted=false; a.volume=1; a.play().catch(()=>{}); } } else { if(streamGuru) streamGuru.getAudioTracks().forEach(t=>t.enabled=false); micNyala=false; stopDeteksiSuara(); if(a) a.srcObject=null; } updateLiveHago(); }
-async function toggleCamLive(){ if(!roomAktif) return; if(roomAktif.type==="Live" && !sayaAdalahHost) return alert("Di Live, Cam Guru saja. Kamu Siswa Pendengar, tulis komentar saja."); if(!camNyala){ var ok=await mintaCamSaja(); if(!ok) return; streamGuru.getVideoTracks().forEach(t=>t.enabled=true); camNyala=true; } else { if(streamGuru) streamGuru.getVideoTracks().forEach(t=>t.enabled=false); camNyala=false; } updateLiveHago(); gambarKursi(); updateTombolCamPesta(); }
-async function toggleMicPesta(){ if(!roomAktif) return; if(roomAktif.type==="Live") return toggleMicLive(); var kursiSaya=sayaAdalahHost?0:saya; if(kursiSaya<0) return alert("Klik kursi kosong dulu untuk duduk, baru bisa ON Mic."); var a=document.getElementById("audioMonitor"); if(micOrang[kursiSaya]===false && !micNyala){ var ok=await mintaMicSaja(); if(!ok) return; if(streamGuru) streamGuru.getAudioTracks().forEach(t=>t.enabled=true); micOrang[kursiSaya]=true; micNyala=true; mulaiDeteksiSuara(); if(a){ a.srcObject=streamGuru; a.muted=false; a.volume=1; a.play().catch(()=>{}); } } else if(micNyala){ if(streamGuru) streamGuru.getAudioTracks().forEach(t=>t.enabled=false); micOrang[kursiSaya]=false; micNyala=false; stopDeteksiSuara(); if(a) a.srcObject=null; } else { micOrang[kursiSaya]=true; micNyala=true; } updateLiveHago(); if(roomAktif) tambahKomenHTML(`<div class="pesan">Mic ${micNyala?"ON":"OFF"}</div>`); simpanOtomatis(); }
+async function toggleMicLive(){ if(!roomAktif) return; if(roomAktif.type==="Live" && !sayaAdalahHost) return alert("Di Live, Mic Guru saja. Kamu Siswa Pendengar, tulis komentar saja."); if(!micNyala){ var ok=await mintaMicSaja(); if(!ok) return; micNyala=true; mulaiDeteksiSuara(); } else { if(streamGuru) streamGuru.getAudioTracks().forEach(t=>t.enabled=false); micNyala=false; stopDeteksiSuara(); var a2=document.getElementById("audioMonitor"); if(a2){ a2.muted=true; a2.srcObject=null; } } updateLiveHago(); }
+async function toggleCamLive(){ if(!roomAktif) return; if(roomAktif.type==="Live" && !sayaAdalahHost) return alert("Di Live, Cam Guru saja. Kamu Siswa Pendengar, tulis komentar saja."); if(!camNyala){ var ok=await mintaCamSaja(); if(!ok) return; camNyala=true; } else { if(streamGuru) streamGuru.getVideoTracks().forEach(t=>t.enabled=false); camNyala=false; } updateLiveHago(); gambarKursi(); updateTombolCamPesta(); }
+async function toggleMicPesta(){ if(!roomAktif) return; if(roomAktif.type==="Live") return toggleMicLive(); var kursiSaya=sayaAdalahHost?0:saya; if(kursiSaya<0) return alert("Klik kursi kosong dulu untuk duduk, baru bisa ON Mic."); if(!micNyala){ var ok=await mintaMicSaja(); if(!ok) return; micOrang[kursiSaya]=true; micNyala=true; mulaiDeteksiSuara(); } else { if(streamGuru) streamGuru.getAudioTracks().forEach(t=>t.enabled=false); micOrang[kursiSaya]=false; micNyala=false; stopDeteksiSuara(); } updateLiveHago(); if(roomAktif) tambahKomenHTML(`<div class="pesan">Mic ${micNyala?"ON":"OFF"}</div>`); simpanOtomatis(); }
 async function toggleCamPesta(){ if(!roomAktif) return; if(roomAktif.type==="Live") return toggleCamLive(); var kursiSaya=sayaAdalahHost?0:saya; if(kursiSaya<0) return alert("Klik kursi kosong dulu untuk duduk, baru bisa ON Kamera."); if(camOrang[kursiSaya]===false){ var ok=await mintaCamSaja(); if(!ok) return; if(streamGuru) streamGuru.getVideoTracks().forEach(t=>t.enabled=true); camOrang[kursiSaya]=true; camNyala=true; tambahKomenHTML(`<div class="pesan">📷 Kamera ON - Wajah langsung muncul di kotaknya</div>`); } else { if(streamGuru) streamGuru.getVideoTracks().forEach(t=>t.enabled=false); camOrang[kursiSaya]=false; if(kursiSaya===0) camNyala=false; tambahKomenHTML(`<div class="pesan">📷 Kamera OFF</div>`); } updateLiveHago(); gambarKursi(); updateTombolCamPesta(); simpanOtomatis(); }
-function matikanKameraGuru(){ var a=document.getElementById("audioMonitor"); if(a) a.srcObject=null; if(streamGuru) streamGuru.getTracks().forEach(t=>t.stop()); streamGuru=null; camNyala=false; micNyala=false; var v=document.getElementById("videoGuru"); if(v){ v.srcObject=null; v.style.display="none"; } stopDeteksiSuara(); }
+function matikanKameraGuru(){ var a=document.getElementById("audioMonitor"); if(a){ a.muted=true; a.srcObject=null; } if(streamGuru) streamGuru.getTracks().forEach(t=>{ try{t.stop();}catch(e){} }); streamGuru=null; camNyala=false; micNyala=false; if(audioCtx){ try{audioCtx.close();}catch(e){} audioCtx=null; analyser=null; } var v=document.getElementById("videoGuru"); if(v){ v.srcObject=null; v.style.display="none"; } stopDeteksiSuara(); }
 function kirimKomenLive(){ var inp=document.getElementById("inputKomenLive"); var v=inp.value.trim(); if(!v) return; document.getElementById("listKomenLive").innerHTML+=`<p>${sayaAdalahHost?"Host":"Pengunjung"}: ${v}</p>`; inp.value=""; var el=document.getElementById("listKomenLive"); if(el) el.scrollTop=el.scrollHeight; simpanOtomatis(); }
 function kirimKomen(){ var inp=document.getElementById("inputKomen"); var v=inp.value.trim(); if(!v) return; tambahKomenHTML(`<div class="pesan">${sayaAdalahHost?"Host":"Pengunjung"}: ${v}</div>`); inp.value=""; inp.focus(); }
 function tambahKursi(){ if(jumlahKursi>=30) return alert("Maksimal 30"); jumlahKursi++; kursi.push(null); kunci.push(false); camOrang[jumlahKursi-1]=false; micOrang[jumlahKursi-1]=false; document.getElementById("infoKursiPopup").innerText=jumlahKursi; gambarKursi(); simpanOtomatis(); }
