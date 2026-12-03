@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SDN Kayakah - Party - UNDANG TEMAN</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#eee;padding-bottom:70px}
+.top{position:sticky;top:0;background:#fff;z-index:10;display:flex;align-items:center;gap:10px;padding:12px;font-size:16px;max-width:430px;margin:auto}
+.top span{color:#888;cursor:pointer}.top span.on{color:#000;font-weight:bold;border-bottom:3px solid #FFD700}.top .kanan{margin-left:auto;font-size:20px}.top .kanan span{cursor:pointer;margin-left:8px}
+.barUndangan{display:none;background:#FFB800;color:#000;padding:10px 12px;font-size:14px;max-width:430px;margin:8px auto 0;border-radius:12px;cursor:pointer;align-items:center;gap:8px}
+.barUndangan b{flex:1}
+.barUndangan span.tutup{background:#000;color:#fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.hostBar{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;max-width:430px;margin:auto;white-space:nowrap;scrollbar-width:none}
+.hostBar::-webkit-scrollbar{display:none}
+.chipHost{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #eee;border-radius:20px;padding:7px 11px;font-size:13px;cursor:pointer;flex-shrink:0}
+.chipHost b{font-weight:bold}.chipHost.semua{background:#FFA502;color:#000;font-weight:bold}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;max-width:430px;margin:auto}
+.kartu{border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.1);cursor:pointer;position:relative}
+.kartu.diundang{outline:3px solid #FF4757}
+.badgeDiundang{position:absolute;top:8px;left:8px;background:#FF4757;color:#fff;font-size:11px;padding:4px 8px;border-radius:12px;z-index:2}
+.foto{height:180px;position:relative;display:flex;align-items:center;justify-content:center;font-size:70px;color:#fff;overflow:hidden}
+.foto img{width:100%;height:100%;object-fit:cover}
+.isi{padding:8px}.isi b{font-size:14px}.isi small{color:#888}
+.bawah{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #eee;display:flex;justify-content:space-around;padding:8px 0;text-align:center;font-size:12px;color:#888;z-index:20;max-width:430px;margin:auto}.bawah div{cursor:pointer}.bawah .on{color:#000;font-weight:bold}
+.room{display:none;background:#000;color:#fff;min-height:100vh}
+.roomTop{display:flex;align-items:center;gap:8px;padding:10px 12px;max-width:430px;margin:auto}
+.judulWrap{flex:1;min-width:0;line-height:1.2}
+.judulWrap b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px}
+.judulWrap small{display:flex;gap:4px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;font-size:11px}
+.judulWrap small span{background:#333;padding:2px 6px;border-radius:10px;white-space:nowrap}
+.roomTop .kanan{margin-left:auto;font-size:22px;flex-shrink:0;white-space:nowrap}.roomTop .kanan span{cursor:pointer}
+.hostBtn{background:#FFA502;color:#000;border:none;padding:8px 10px;border-radius:20px;font-weight:bold;cursor:pointer;font-size:12px;white-space:nowrap;flex-shrink:0}
+.hostBtn.on{background:#2ED573;color:#fff}
+.kursiBox{display:grid;gap:2px;padding:6px 4px 4px;max-width:430px;margin:auto}
+.kotakVideo{width:100%;aspect-ratio:4/3;background:#2a2a2a;border-radius:8px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid #222}
+.kotakVideo .emojiBesar{font-size:44px}
+.kotakVideo video{width:100%;height:100%;object-fit:cover;position:absolute;top:0;left:0}
+.kotakVideo.host{border:3px solid #FFA502}
+.kotakVideo.saya{border:3px solid #2ED573}
+.kotakVideo.bicara{border:3px solid #2ED573!important;box-shadow:0 0 0 2px #2ED573,0 0 12px #2ED573!important}
+.kotakVideo.camOn{border:3px solid #1E90FF!important;box-shadow:0 0 0 2px #1E90FF!important}
+.kotakVideo.terkunci{opacity:.55;border:2px dashed #FF4757!important}
+.namaDiKotak{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.9));padding:16px 6px 5px;font-size:11px;line-height:1.2;text-align:left;color:#fff;z-index:2}
+.namaDiKotak b{font-size:11px}
+.iconKotak{position:absolute;top:5px;right:5px;z-index:3;font-size:12px;background:rgba(0,0,0,.6);padding:3px 6px;border-radius:8px}
+.avatarBesar{width:95px;height:95px;border-radius:50%;background:#fff;color:#1877F2;font-size:50px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;border:4px solid transparent}
+.avatarBesar img{width:100%;height:100%;object-fit:cover}
+.avatarBesar.bicara{border-color:#2ED573;box-shadow:0 0 0 4px #2ED573,0 0 22px #2ED573;animation:denyut 0.7s infinite}
+.avatarKecil.bicara{box-shadow:0 0 0 3px #2ED573,0 0 12px #2ED573!important;animation:denyut 0.7s infinite}
+@keyframes denyut{0%{transform:scale(1)}50%{transform:scale(1.07)}100%{transform:scale(1)}}
+.indikatorSuara{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.45);padding:6px 11px;border-radius:20px;font-size:13px;font-weight:bold}
+.indikatorSuara.diam{color:#ccc}
+.indikatorSuara.bicara{color:#2ED573;background:rgba(46,213,115,.18)}
+.barSuara{display:flex;gap:3px;align-items:flex-end;height:16px}
+.barSuara span{width:4px;background:#2ED573;border-radius:3px;height:4px}
+.barSuara.diam span{background:#888;height:4px!important}
+.barSuara.hidup span{animation:naikturun 0.4s infinite}
+.barSuara.hidup span:nth-child(2){animation-delay:.1s}.barSuara.hidup span:nth-child(3){animation-delay:.2s}.barSuara.hidup span:nth-child(4){animation-delay:.1s}.barSuara.hidup span:nth-child(5){animation-delay:.2s}
+@keyframes naikturun{0%{height:4px}50%{height:16px}100%{height:4px}}
+.liveSama{position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;height:100dvh;z-index:40;display:flex;flex-direction:column;overflow:hidden}
+.liveSama.tidak-live{background:linear-gradient(#7b2ff0,#3a6bff,#1e9dff)}.liveSama.live{background:#000}
+.liveSama video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.atasSama{display:flex;align-items:center;gap:8px;padding:10px;position:relative;z-index:51;flex-shrink:0}
+.atasSama .avatarKecil{width:38px;height:38px;border-radius:50%;background:#fff;color:#1877F2;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:18px;flex-shrink:0;cursor:pointer;overflow:hidden;border:2px solid transparent}
+.atasSama .avatarKecil img{width:100%;height:100%;object-fit:cover}
+.namaBox{line-height:1.2;cursor:pointer}.namaBox b{font-size:16px}.namaBox small{opacity:.9}
+.kananAtas{margin-left:auto;display:flex;gap:10px}.kananAtas span{cursor:pointer}
+.pillKecil{background:rgba(0,0,0,.35);padding:6px 10px;border-radius:20px;font-size:12px;position:relative;z-index:51;white-space:nowrap;cursor:pointer}
+.pillRow{display:flex;gap:8px;padding:0 10px;position:relative;z-index:51;flex-shrink:0}
+.tengahSama{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;z-index:51;min-height:0}
+.jamKecil{position:absolute;right:0;bottom:0;width:26px;height:26px;border-radius:50%;background:#000;color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.kotakAturan{background:rgba(255,255,255,.15);margin:12px;border-radius:12px;padding:12px;font-size:14px;line-height:1.5;position:relative;z-index:51}
+.kotakSambut{background:rgba(255,255,255,.2);margin:0 12px 10px;border-radius:12px;padding:12px;font-size:15px;display:flex;gap:10px;align-items:center;position:relative;z-index:51;cursor:pointer}
+.kotakSambut .fotoKecil{width:40px;height:40px;border-radius:50%;background:#fff;color:#1877F2;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0;overflow:hidden}
+.kotakSambut .fotoKecil img{width:100%;height:100%;object-fit:cover}
+.kotakInfo{background:#FFB800;margin:0 12px 10px;border-radius:12px;padding:12px;font-size:14px;color:#000;display:flex;gap:8px;align-items:center;position:relative;z-index:51;cursor:pointer}
+#listKomenLive{padding:0 12px;position:relative;z-index:51;max-height:180px;overflow-y:auto}
+#listKomenLive p{background:transparent !important;box-shadow:none !important;padding:3px 2px;margin:2px 0;display:block;font-size:13px !important;color:#fff !important;font-weight:400 !important;text-shadow:0 1px 2px rgba(0,0,0,.9);line-height:1.4}
+#listKomenLive p b{font-weight:400 !important}
+.bawahLive{margin-top:auto;position:relative;z-index:51;flex-shrink:0}
+.bawahSama{display:flex;align-items:center;gap:8px;padding:10px;background:rgba(0,0,0,.45)}
+.bawahSama input{flex:1;min-width:0;padding:11px;border-radius:20px;border:none;background:rgba(255,255,255,.95);color:#000}
+.btnIcon{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.25);color:#fff;border:none;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.barMicCam{display:flex;gap:8px;padding:10px;background:#000;overflow-x:auto}
+.tombolBawah{flex:1;min-width:70px;height:52px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;cursor:pointer;background:#222;color:#fff;border:none}
+.tombolBawah small{font-size:10px}.tombolBawah.on{background:#2ED573}.tombolBawah.off{background:#FF4757}
+#areaPesta{position:relative}
+.komentar{position:absolute;left:0;right:0;bottom:0;top:0;pointer-events:none;z-index:30;max-width:430px;margin:0 auto;display:flex;flex-direction:column;justify-content:flex-end;padding:0 10px 10px}
+#listKomen{pointer-events:auto;max-height:62vh;overflow-y:auto;padding-bottom:8px;scrollbar-width:thin;display:flex;flex-direction:column;justify-content:flex-end}
+#listKomen::-webkit-scrollbar{width:4px}
+#listKomen::-webkit-scrollbar-thumb{background:rgba(255,255,255,.4);border-radius:10px}
+.pesan{background:transparent !important;box-shadow:none !important;border:none !important;border-radius:0;padding:3px 2px;margin-bottom:2px;font-size:13px !important;line-height:1.4;color:#fff !important;font-weight:400 !important;text-shadow:0 1px 2px rgba(0,0,0,.9);pointer-events:none;animation:naikKomen .3s ease;max-width:100%}
+.pesan b{font-weight:400 !important}
+@keyframes naikKomen{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.pestaBawah{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;z-index:60;background:#000}
+.komenInputPesta{display:flex;gap:6px;padding:8px;background:#111}.komenInputPesta input{flex:1;padding:11px;border-radius:20px;border:none;background:#2a2a2a;color:#fff}
+.roomBawahPesta{display:flex;justify-content:space-around;padding:8px 0;font-size:26px;align-items:flex-start}
+.btn2{border:none;background:#2ED573;color:#fff;padding:8px 12px;border-radius:20px;font-weight:bold;cursor:pointer}
+.btnBawah{cursor:pointer;padding:4px 6px;border-radius:10px;text-align:center;position:relative}.btnBawah.aktif{background:#2ED573}
+.badgeMerah{position:absolute;top:-4px;right:0;background:#FF4757;color:#fff;font-size:10px;padding:2px 6px;border-radius:10px}
+.popup{position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;height:100dvh;background:rgba(0,0,0,.6);z-index:100;display:none;align-items:flex-end}
+.popup .isiPopup{background:#fff;color:#000;width:100%;border-radius:20px 20px 0 0;padding:16px;max-height:88vh;overflow:auto}
+.popup .isiPopup button{width:100%;padding:12px;margin:6px 0;border:none;border-radius:12px;font-size:15px;cursor:pointer;text-align:left}
+.panelPermintaan{background:#fff;color:#000;margin:8px 12px;padding:12px;border-radius:12px;font-size:14px}
+.pengaturanRow{display:flex;gap:6px;align-items:center;padding:10px 0;border-bottom:1px solid #eee}
+.pengaturanRow b{flex:1}.pengaturanRow button{width:auto!important;padding:8px 12px!important}
+.inputSandi{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;margin:6px 0;font-size:15px}
+.tabelSandi{width:100%;border-collapse:collapse;font-size:13px}.tabelSandi td,.tabelSandi th{border-bottom:1px solid #eee;padding:8px 4px;text-align:left}
+.fotoProfilBesar{width:100px;height:100px;border-radius:50%;background:#eee;display:flex;align-items:center;justify-content:center;font-size:50px;overflow:hidden;margin:0 auto 10px}
+.fotoProfilBesar img{width:100%;height:100%;object-fit:cover}
+.pilihEmoji{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.pilihEmoji span{font-size:28px;cursor:pointer;background:#f5f5f5;border-radius:10px;padding:6px 8px}
+.pilihEmoji span.pilih{outline:3px solid #FFA502;background:#FFF3CD}
+.itemHost{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #eee;cursor:pointer}
+.itemHost .ava{width:44px;height:44px;border-radius:50%;background:#eee;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;flex-shrink:0}
+.itemHost .ava img{width:100%;height:100%;object-fit:cover}
+.barSimpan{background:#2ED573;color:#fff;text-align:center;font-size:12px;padding:4px}
+.selectHost{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;margin:6px 0;font-size:15px;background:#fff}
+.rowHost{display:flex;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid #eee}
+.rowHost b{flex:1}
+.rowHost button{width:auto!important;padding:7px 10px!important;margin:0!important}
+.rowUndang{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #eee}
+.rowUndang b{flex:1;font-size:14px}.rowUndang small{color:#888;font-weight:normal}
+.rowUndang button{width:auto!important;margin:0!important;padding:8px 12px!important;background:#FFA502}
+.rowUndang button.sudah{background:#2ED573;color:#fff}
+@media (min-width:700px){
+  .top,.hostBar,.grid,.bawah,.roomTop,.kursiBox,.komentar,.barUndangan{max-width:1100px}
+  #infoTab{max-width:1100px}
+  .grid{grid-template-columns:repeat(4,1fr);gap:12px;padding:14px}
+  .foto{height:220px}
+  .kursiBox{padding:12px;gap:8px}
+  .pestaBawah{max-width:1100px}
+  .popup{max-width:1100px}
+  .popup .isiPopup{max-width:700px;margin:0 auto;border-radius:20px 20px 0 0}
+  #listKomen{max-height:70vh}
+}
+@media (min-width:1100px){
+  .grid{grid-template-columns:repeat(5,1fr)}
+  .kursiBox{max-width:1200px}
+  .top,.hostBar,.roomTop,.komentar,.pestaBawah,.barUndangan{max-width:1200px}
+}
+</style>
+</head>
+<body>
+<div class="barSimpan" id="barSimpan">✅ TERSIMPAN OTOMATIS - Aman kalau listrik padam</div>
+<div id="beranda">
+  <div class="top"><span id="tabIkuti" onclick="filterBeranda('semua')">Ikuti</span><span id="tabPopular" class="on" onclick="filterBeranda('Popular')">Popular</span><span id="tabLive" onclick="filterBeranda('Live')">Live</span><span id="tabPesta" onclick="filterBeranda('Pesta')">Pesta</span><span class="kanan"><span onclick="cariRoom()">🔍</span><span onclick="buatRoomBaru()">🏠+</span></span></div>
+  <div id="barUndangan" class="barUndangan" onclick="masukDariUndangan(event)"><span>✋</span><b id="teksUndangan">Kamu Diundang</b><span>›</span><span class="tutup" onclick="tutupBarUndangan(event)">✕</span></div>
+  <div id="hostBar" class="hostBar"></div>
+  <div id="infoTab" style="padding:4px 12px;color:#888;font-size:13px;max-width:430px;margin:auto"></div>
+  <div id="gridBeranda" class="grid"></div>
+  <div style="text-align:center;padding:10px"><button onclick="simpanManual()" style="background:#2ED573;color:#fff;border:none;padding:10px 16px;border-radius:20px;font-weight:bold">💾 SIMPAN SEKARANG</button> <button onclick="hapusSimpanan()" style="background:#eee;border:none;padding:10px 16px;border-radius:20px">🗑️ Hapus Simpanan</button></div>
+  <div class="bawah"><div class="on" onclick="klikMenuBawah('Party')">🏠<br>Party</div><div onclick="klikMenuBawah('Game')">🎮<br>Game</div><div onclick="klikMenuBawah('Discover')">🧭<br>Discover</div><div onclick="klikMenuBawah('Message')">💬<br>Message</div><div onclick="klikMenuBawah('Me')">👤<br>Me</div></div>
+</div>
+<div id="room" class="room">
+  <div class="roomTop"><span style="font-size:24px;cursor:pointer;flex-shrink:0" onclick="kembaliBeranda()">←</span><div class="judulWrap"><b id="judulRoom">Live</b><small><span id="labelMode">PESTA</span><span id="labelPopularPesta"></span><span id="labelPrivasiRoom"></span></small></div><button class="hostBtn" id="btnHost" onclick="klikTombolHost()">👑 Host</button><div class="kanan"><span onclick="bagikanLive()">↗️</span><span onclick="bukaMenu()">☰</span></div></div>
+  <div id="areaLive" style="display:none">
+    <div id="liveSama" class="liveSama tidak-live">
+      <video id="videoGuru" autoplay playsinline muted style="display:none"></video>
+      <audio id="audioMonitor" autoplay playsinline></audio>
+      <div class="atasSama"><span style="font-size:24px;cursor:pointer" onclick="kembaliBeranda()">←</span><div class="avatarKecil" id="avatarKecil" onclick="lihatProfil()">G</div><div class="namaBox" onclick="lihatProfil()"><b id="namaGuruFull">Guru</b><br><small>Pengunjung: <span id="penontonHago">0</span> ›</small></div><div class="kananAtas"><button class="hostBtn" onclick="klikTombolHost()">👑 Host</button><span onclick="bagikanLive()">↗️</span><span onclick="bukaMenu()">☰</span></div></div>
+      <div class="pillRow"><span class="pillKecil" onclick="lihatPeringkat()">No.99+</span><span class="pillKecil" onclick="lihatTimer()">⏱ <span id="timerLive">00:00</span></span><span class="pillKecil" id="pillSuara" onclick="toggleMicLive()">🔇 Diam</span><span class="pillKecil" id="btnEditJudulLive" style="margin-left:auto;display:none" onclick="editJudul()">Edit Judul</span></div>
+      <div class="tengahSama" id="tengahTidakLive" onclick="lihatProfil()"><div class="avatarBesar" id="avatarBesar"><span id="avatarHago">G</span><span class="jamKecil">🕐</span></div><div style="margin-top:12px;font-size:16px;text-align:center">Host tidak sedang berada di kursi</div><div id="indikatorSuaraBesar" class="indikatorSuara diam" style="margin-top:10px"><span class="barSuara diam" id="barSuaraBesar"><span></span><span></span><span></span><span></span><span></span></span><span id="teksSuaraBesar">🔇 Diam - Mic OFF</span></div></div>
+      <div id="spacerLive" style="flex:1;display:none"></div>
+      <div class="kotakAturan" id="kotakAturan" onclick="lihatAturan()"><b>Aturan Live SDN Kayakah:</b><br>Kirim pesan yang baik, sopan, dan berkaitan dengan pelajaran.</div>
+      <div class="kotakSambut" id="kotakSambut" onclick="lihatProfil()"><div class="fotoKecil" id="fotoKecil2">G</div><div><b id="namaSambutan">Guru</b><br>Selamat datang di Live SDN Kayakah!</div></div>
+      <div class="kotakInfo" id="kotakInfo" style="display:none" onclick="bagikanLive()"><span>➡️</span><span><b>Bagikan Live ini</b><br>Supaya teman kelas ikut bergabung</span><span style="margin-left:auto">›</span></div>
+      <div id="listKomenLive"></div>
+      <div class="bawahLive"><div class="bawahSama"><input id="inputKomenLive" placeholder="Tulis pesan..." onkeydown="if(event.key==='Enter') kirimKomenLive()"><button class="btnIcon" onclick="kirimKomenLive()">➡️</button></div><div class="barMicCam"><button class="tombolBawah off" id="btnMicHago" onclick="toggleMicLive()">🎤<small>Mic OFF</small></button><button class="tombolBawah off" id="btnCamHago" onclick="toggleCamLive()">📷<small>Cam OFF</small></button><button class="tombolBawah" id="btnFlipCam" onclick="gantiKamera()" title="Ganti Kamera">🔄</button><button class="tombolBawah" onclick="selesaiLive()" style="background:#FF4757">⏹️<small>Selesai Live</small></button></div></div>
+    </div>
+  </div>
+  <div id="areaPesta" style="display:none;background:#1a1a1a;padding-bottom:140px">
+    <div id="kursiBox" class="kursiBox"></div>
+    <div id="panelPermintaan" class="panelPermintaan" style="display:none"></div>
+    <div class="komentar"><div id="listKomen"></div></div>
+  </div>
+  <div class="pestaBawah" id="pestaBawah">
+    <div class="komenInputPesta"><input id="inputKomen" placeholder="Tulis komentar..." onkeydown="if(event.key==='Enter') kirimKomen()"><button class="btn2" onclick="kirimKomen()">Kirim</button></div>
+    <div class="roomBawahPesta">
+      <span class="btnBawah" onclick="bukaUndangTeman()">✋<br><small style="font-size:10px">Undang Teman</small><span class="badgeMerah" id="badgeUndang" style="display:none">0</span></span>
+      <span class="btnBawah" onclick="lihatPermintaan()">🪑<br><small style="font-size:10px">Kursi</small></span>
+      <span class="btnBawah" id="btnMicPesta" onclick="toggleMicPesta()">🎤<br><small style="font-size:10px" id="labelMicBawah">Mic OFF</small></span>
+      <span class="btnBawah" id="btnCamPesta" onclick="toggleCamPesta()">📷<br><small style="font-size:10px" id="labelCamBawah">Cam OFF</small></span>
+      <span class="btnBawah" onclick="gantiKamera()">🔄</span>
+      <span class="btnBawah" id="btnAturBawah" onclick="bukaPengaturanHost()" style="display:none">⚙️<br><small style="font-size:10px">Atur</small></span>
+    </div>
+  </div>
+</div>
+<div class="popup" id="popupUndangTeman"><div class="isiPopup">
+  <b>✋ Undang Teman - Nama Lengkap + Kelas</b><br><small style="color:#888">Pilih teman, pencet Undang. Teman lihat di Berandanya. Pengunjung tanpa undangan tetap bisa langsung masuk.</small>
+  <input class="inputSandi" id="cariUndangInput" placeholder="Cari nama teman, contoh: Aida..." oninput="gambarDaftarUndang()">
+  <div id="listUndangTeman"></div>
+  <button onclick="tutupUndangTeman()" style="background:#eee">Tutup</button>
+</div></div>
+<div class="popup" id="popupMenu"><div class="isiPopup"><b id="judulPopup">Menu</b><button id="btnMenuEditJudul" onclick="editJudul()" style="display:none">✏️ Ganti Judul Room - Hanya Pemilik Room</button><button onclick="bagikanLive()">↗️ Bagikan</button><button onclick="lihatProfil()">👤 Lihat Profil Host</button><button onclick="klikTombolHost()">👑 Host - Masukkan Sandi</button><button onclick="laporkan()">🚩 Laporkan</button><button onclick="keluarRoom()" style="background:#FF4757;color:#fff">❌ Keluar Room</button><button onclick="tutupMenu()" style="background:#eee">Tutup</button></div></div>
+<div class="popup" id="popupProfil"><div class="isiPopup" style="text-align:center">
+  <div class="fotoProfilBesar" id="fotoProfilBesar">G</div>
+  <b id="namaProfil" style="font-size:18px">Guru</b>
+  <p id="isiProfil" style="color:#555;font-size:14px;line-height:1.6"></p>
+  <button id="btnMasukRoomProfil" onclick="masukRoomDariProfil()" style="background:#FFA502">🚪 Masuk Room-nya</button>
+  <button onclick="tutupProfil()" style="background:#eee">Tutup</button>
+</div></div>
+<div class="popup" id="popupSemuaHost"><div class="isiPopup">
+  <b>👑 Semua Host - Semua Anggota</b><br><small style="color:#888">Klik nama, keluar Popup Profil.</small>
+  <input class="inputSandi" id="cariHostInput" placeholder="Cari Host..." oninput="gambarSemuaHost()">
+  <div id="listSemuaHost"></div>
+  <button onclick="tutupSemuaHost()" style="background:#eee">Tutup</button>
+</div></div>
+<div class="popup" id="popupKursi"><div class="isiPopup"><b id="judulKursi">Kursi</b><p id="isiKursi"></p><button id="btnNaikKursi" onclick="aksiNaikKursi()">⬆️ Naik Kursi - Duduk Bebas</button><button id="btnMintaKursi" onclick="aksiMintaKursi()" style="background:#FFA502;display:none">✋ Minta Naik Kursi</button><button id="btnKunciKursi" onclick="aksiKunciKursi()">🔒 Kunci / Buka Kursi</button><button id="btnTurunKursi" onclick="aksiTurunKursi()">⬇️ Turunkan</button><button id="btnUndangDariKursi" onclick="undangDariKursi()" style="background:#2ED573;color:#fff;display:none">✋ Undang Orang Ini Naik</button><button id="btnOffMicSendiri" onclick="toggleOffMicSendiri()" style="display:none">🔇 Off Mic Sendiri</button><button id="btnOffMicOrang" onclick="aksiOffMicOrang()" style="background:#FF4757;color:#fff">🔇 Matikan Mic Orang Ini (Host)</button><button id="btnOnMicOrang" onclick="aksiOnMicOrang()" style="background:#2ED573;color:#fff">🎤 Nyalakan Mic Orang Ini (Host)</button><button id="btnOffCamOrang" onclick="aksiOffCamOrang()" style="background:#1E90FF;color:#fff">📷 Matikan Kamera Orang Ini (Host)</button><button id="btnOnCamOrang" onclick="aksiOnCamOrang()" style="background:#2ED573;color:#fff">📷 Nyalakan Kamera Orang Ini (Host)</button><button onclick="aksiProfilKursi()">👤 Lihat Profil</button><button onclick="tutupPopupKursi()" style="background:#eee">Tutup</button></div></div>
+<div class="popup" id="popupHost"><div class="isiPopup">
+  <b>👑 Host - <span id="namaHostPopup"></span></b><br><small style="color:#888">Masukkan sandi saja.</small>
+  <input class="inputSandi" id="inputSandiHost" type="password" placeholder="Sandi Host">
+  <button onclick="cekSandiHost()" style="background:#FFA502">🔓 Masuk Sebagai Host</button>
+  <button onclick="tutupPopupHost()" style="background:#eee">Batal - Saya Pengunjung</button>
+</div></div>
+<div class="popup" id="popupPengaturan"><div class="isiPopup">
+  <b>⚙️ Pengaturan Host - Buka / Tutup</b>
+  <div id="boxKepsekAtas" style="display:none;border:2px solid #FF4757;border-radius:12px;padding:10px;margin-bottom:12px;background:#FFF3CD">
+    <b>👑 Menu Kepsek</b><br><small style="color:#555">Hanya Kepsek di Room-nya sendiri.</small>
+    <button onclick="bukaDaftarSandi()" style="background:#FF4757;color:#fff">👁️ Lihat Sandi Semua Host</button>
+    <button onclick="scrollKeKelolaHost()" style="background:#FFA502">👑 Kelola Host - Tambah / Kurang</button>
+  </div>
+  <div style="border:2px solid #FFA502;border-radius:12px;padding:12px;margin-bottom:12px;background:#FFF8E1">
+    <b>✏️ Judul Room - Hanya Pemilik Room</b><br><small style="color:#555">Pengunjung tidak bisa ganti judul. Cuma yang punya Room ini.</small>
+    <div style="font-size:13px;margin:6px 0">Pemilik Room: <b id="labelPemilikRoom">-</b></div>
+    <input class="inputSandi" id="inputJudulRoom" placeholder="Ketik judul Room baru...">
+    <button onclick="simpanJudulRoom()" style="background:#FFA502">💾 Simpan Judul Room</button>
+    <button onclick="resetJudulRoom()" style="background:#eee">↩️ Kembalikan Judul Awal</button>
+  </div>
+  <div style="border:2px solid #FF4757;border-radius:12px;padding:12px;margin-bottom:12px;background:#FFF3CD">
+    <b>🔒 Buka / Tutup Room - Langsung Berlaku</b><br><small>Kalau Room dikunci, Pengunjung harus pakai Sandi.</small>
+    <div class="pengaturanRow"><b>Room Saat Ini</b><span id="labelPrivasi">🌍 Terbuka</span></div>
+    <button onclick="setPublik()" style="background:#2ED573;color:#fff">🌍 Buka Room - Semua Boleh Masuk</button>
+    <button onclick="setPrivat()" style="background:#FF4757;color:#fff">🔒 Kunci Room - Pakai Sandi</button>
+    <div id="boxSandi" style="display:none"><input class="inputSandi" id="inputSandiBaru" type="password" placeholder="Buat sandi Room ini"><button onclick="simpanSandi()" style="background:#FFA502">💾 Simpan Sandi - Langsung Berlaku</button></div>
+    <div id="infoSandiAktif" style="background:#fff;padding:10px;border-radius:10px;font-size:13px;margin-top:6px;display:none"></div>
+  </div>
+  <div style="border:2px solid #2ED573;border-radius:12px;padding:12px;margin-bottom:12px">
+    <b>🪑 Buka / Tutup Kursi</b><br><small>Pertama semua kursi Bebas. Host bisa kunci 1 kursi.</small>
+    <div class="pengaturanRow"><b>Cara Naik</b><span id="labelModeNaik">Bebas - Langsung Duduk</span></div>
+    <button onclick="setModeNaik('langsung')" style="background:#2ED573;color:#fff">✅ Bebas - Pengunjung Langsung Duduk</button>
+    <button onclick="setModeNaik('permintaan')" style="background:#FFA502">✋ Host Undang - Pengunjung Tunggu Diundang</button>
+    <p style="font-size:12px;color:#666">Untuk kunci 1 kursi: tutup ini, pencet kotak kursinya, pencet 🔒 Kunci Kursi.</p>
+    <button onclick="bukaKunciSemuaKursi()" style="background:#2ED573;color:#fff">🔓 Buka Semua Kursi - Bebas Lagi</button>
+    <button onclick="kunciSemuaKursi()" style="background:#FF4757;color:#fff">🔒 Kunci Semua Kursi - Tidak Ada Yang Bisa Duduk</button>
+  </div>
+  <div style="border-bottom:1px solid #eee;padding-bottom:12px;text-align:center">
+    <div class="fotoProfilBesar" id="fotoPengaturanPreview" style="width:80px;height:80px;font-size:40px">G</div>
+    <b>📷 Ganti Foto Profil</b><br><small style="color:#888">Pilih emoji atau upload foto dari HP</small>
+    <div class="pilihEmoji" id="pilihEmojiBox"></div>
+    <input type="file" accept="image/*" id="uploadFotoProfil" onchange="previewUploadFoto(event)" style="width:100%;margin:6px 0">
+    <button onclick="simpanFotoProfil()" style="background:#FFA502">💾 Simpan Foto Profil</button>
+  </div>
+  <div class="pengaturanRow"><b>Jumlah Kursi</b><button onclick="kurangiKursi()" style="background:#333;color:#fff">−</button><span id="infoKursiPopup" style="font-weight:bold">8</span><button onclick="tambahKursi()" style="background:#333;color:#fff">+</button></div>
+  <div style="border-top:2px solid #1877F2;margin-top:12px;padding-top:10px">
+    <b>🔑 Ganti Sandi Saya (Host)</b><br><small style="color:#888">Cuma Host + Kepsek yang tahu.</small>
+    <input class="inputSandi" id="sandiLama" type="password" placeholder="Sandi Lama">
+    <input class="inputSandi" id="sandiBaruSaya" type="password" placeholder="Sandi Baru Saya">
+    <button onclick="gantiSandiSaya()" style="background:#1877F2;color:#fff">💾 Simpan Sandi Baru Saya</button>
+  </div>
+  <div id="boxKelolaHostKepsek" style="display:none;border-top:2px solid #FFA502;margin-top:12px;padding-top:10px">
+    <b>👑 Kelola Host - Khusus Kepsek</b><br><small style="color:#888">Kepsek bisa Tambah / Kurang Host Guru atau Siswa.</small>
+    <div style="background:#FFF3CD;padding:10px;border-radius:10px;margin-top:8px;font-size:13px">Total Host sekarang: <b id="totalHostKepsek">0</b> orang</div>
+    <input class="inputSandi" id="namaHostBaru" placeholder="Nama Host baru, contoh: Budi">
+    <select class="selectHost" id="peranHostBaru"><option value="Guru">👨‍🏫 Guru</option><option value="Siswa">🎓 Siswa</option></select>
+    <select class="selectHost" id="kelasHostBaru"><option>Kelas 1</option><option>Kelas 2</option><option>Kelas 3</option><option>Kelas 4</option><option>Kelas 5</option><option>Kelas 6</option><option>Kepala Sekolah</option></select>
+    <input class="inputSandi" id="sandiHostBaru" type="password" placeholder="Sandi Host baru">
+    <button onclick="tambahHostBaru()" style="background:#2ED573;color:#fff">➕ Tambah Host</button>
+    <button onclick="kurangHostTerakhir()" style="background:#FF4757;color:#fff">➖ Kurang Host Terakhir</button>
+    <div id="listHostKepsek" style="margin-top:8px"></div>
+  </div>
+  <button onclick="tutupPengaturan()" style="background:#eee;margin-top:12px">Tutup</button>
+</div></div>
+<div class="popup" id="popupPermintaan"><div class="isiPopup"><b>✋ Undang Orang Naik Ke Atas</b><p style="font-size:13px;color:#666">Hanya Host yang bisa mengundang. Kursi yang terkunci tidak bisa diundang.</p><div id="listPermintaanPopup"></div><button onclick="tutupPermintaan()" style="background:#eee">Tutup</button></div></div>
+<div class="popup" id="popupDaftarSandi"><div class="isiPopup">
+  <b>👁️ Daftar Sandi Semua Host</b><p style="font-size:13px;color:#888">Hanya Kepsek. Jangan dibagikan.</p>
+  <div id="isiDaftarSandi"></div>
+  <button onclick="tutupDaftarSandi()" style="background:#eee">Tutup</button>
+</div></div>
+<script>
+function simpanOtomatis(){ try{ var data={jumlahKursi:jumlahKursi,kursi:kursi,kunci:kunci,saya:saya,modeNaik:modeNaik,bolehOffMicSendiri:bolehOffMicSendiri,micOrang:micOrang,camOrang:camOrang,roomAktif:roomAktif?roomAktif.judul:null,sayaAdalahHost:sayaAdalahHost,anggota:ANGGOTA,komen:document.getElementById("listKomen")?document.getElementById("listKomen").innerHTML:"",undangan:daftarUndangan,waktu:new Date().toLocaleString("id-ID")}; localStorage.setItem("SDN_KAYAKAH_TERSIMPAN", JSON.stringify(data)); var bar=document.getElementById("barSimpan"); if(bar) bar.innerText="✅ TERSIMPAN OTOMATIS - "+data.waktu+" - Aman kalau listrik padam"; }catch(e){} }
+function simpanManual(){ simpanOtomatis(); alert("✅ Sudah disimpan, Pak."); }
+function hapusSimpanan(){ if(confirm("Hapus semua simpanan?")){ localStorage.removeItem("SDN_KAYAKAH_TERSIMPAN"); alert("Simpanan dihapus."); } }
+function muatSimpanan(){ try{ var raw=localStorage.getItem("SDN_KAYAKAH_TERSIMPAN"); if(!raw) return false; return JSON.parse(raw); }catch(e){ return false; } }
+var DATA={
+"Kelas 1":["Aida Salsabila","Fatimah Azzahra","Mahrini","Muhammad Latif","Muhammad Luthfi","Muhammad Nafis Al Ikhwan","Muhammad Zulkifli","Rahmawati","Salsabila Ayu Hanifa","Wirda Aulia"],
+"Kelas 2":["Ahmad Riduan","Ahmad Yasir","Ahmad Zainul Majerdi","Eirlangga Saputra","Humaira Munawwarah","Nadia","Nazril Kamari","Via Anggraini"],
+"Kelas 3":["Ahmad Fazrianur","Ahmad Jailani","Arsita","Jaki Habibi","Maria Ulfah","Muhammad Baihaki","Muhammad Rijani","Mutiara Anastasya","Naira Amelia Ulfa","Nia Ramadhani","Novita"],
+"Kelas 4":["Asyifa Putri Aura Zaskia","Hadi Rahman","M. Nafis Mubarak","Muhammad Al Farisqi","Muhammad Fauzi Akbar","Muhammad Salman Al-Farisy","Nafisya Azzahrah","Naura Aqila Wilda","Nayla Amanda","Nor Azizah Mutahharah"],
+"Kelas 5":["Abdul Karim","Ahmad Badali","Alika Naila Putri","Ikrimah","Ilmina","Iqbal Al Jailani","Khanza Alifia","M. Ajrul Ilmi","Muhammad Habil","Muhammad Zakaria","Muslimah","Nurlatifah"],
+"Kelas 6":["Ifdhal","M. Nafis Ihsan","M. Rizalul Fikri","M. Zaidan Akmal","Muhammad Maulana","Nazwa","Nikmah","Siti Fatimatuz Zahra","Siti Rahmah"]
+};
+var GURU_DATA=[
+{nama:"Wahyu Aji, S.Pd.Jas", kelas:"Kepala Sekolah", peran:"Kepsek", materi:"PJOK Kelas 1", sandi:"wahyu1"},
+{nama:"Radinah, S.Pd", kelas:"Kelas 1", peran:"Guru", materi:"Tematik Kelas 1", sandi:"radinah-guru"},
+{nama:"Siti Nuriyah, S.Pd.SD", kelas:"Kelas 2", peran:"Guru", materi:"Tematik Kelas 2", sandi:"siti-guru"},
+{nama:"Pathul Jannah, S.Pd.I", kelas:"Kelas 3", peran:"Guru", materi:"PAI Kelas 3", sandi:"pathul-guru"},
+{nama:"Norsalim, S.Pd", kelas:"Kelas 4", peran:"Guru", materi:"Tematik Kelas 4", sandi:"norsalim-guru"},
+{nama:"Syahruni, S.Pd.SD", kelas:"Kelas 5", peran:"Guru", materi:"Tematik Kelas 5", sandi:"syahruni-guru"},
+{nama:"Samsul Bahri, S.Pd", kelas:"Kelas 6", peran:"Guru", materi:"Tematik Kelas 6", sandi:"samsul-guru"}
+];
+var ANGGOTA=[];
+GURU_DATA.forEach(g=>{ ANGGOTA.push({nama:g.nama, kelas:g.kelas, peran:g.peran, sandi:g.sandi, jmlRoom:2, foto:"👨‍🏫"}); });
+Object.keys(DATA).forEach(k=>{ DATA[k].forEach(n=>{ var depan=n.split(" ")[0].toLowerCase().replace(/[^a-z]/g,""); var noKelas=k.replace("Kelas ",""); ANGGOTA.push({nama:n, kelas:k, peran:"Siswa", sandi:depan+noKelas, jmlRoom:1, foto:""}); }); });
+ANGGOTA.forEach(a=>{ if(!a.foto) a.foto=a.nama.charAt(0).toUpperCase(); });
+var NAMA_KEPSEK="Wahyu Aji, S.Pd.Jas";
+var EMOJI_PILIH=["😀","😎","🤩","🥰","🦁","🐯","🐱","🐶","🦄","🌸","⚽","🎮","📚","👑","🔥","💎"];
+var fotoBaruDipilih="";
+var profilDibuka=null;
+var roomsLive=[], roomsObrolan=[];
+function bangunRooms(){
+  roomsLive=[]; roomsObrolan=[];
+  GURU_DATA.forEach(g=>{
+    roomsLive.push({judul:"LIVE "+g.nama, host:g.nama, kelas:g.kelas, peran:g.peran, type:"Live", privat:false, pemilik:g.nama, orang:0, judulAwal:"LIVE "+g.nama});
+    roomsObrolan.push({judul:"Room "+g.nama, host:g.nama, kelas:g.kelas, peran:g.peran, type:"Obrolan", privat:false, pemilik:g.nama, orang:0, judulAwal:"Room "+g.nama});
+  });
+  ANGGOTA.filter(a=>a.peran==="Siswa").forEach((n,idx)=>{ roomsObrolan.push({judul:"Room "+n.nama, host:n.nama, kelas:n.kelas, peran:"Siswa", type:"Obrolan", privat:false, pemilik:n.nama, orang:(idx*2)%6, judulAwal:"Room "+n.nama}); });
+}
+bangunRooms();
+var rooms=[...roomsLive, ...roomsObrolan];
+function refreshRooms(){ bangunRooms(); rooms=[...roomsLive, ...roomsObrolan]; filterBeranda(modeSaatIni); gambarSemuaHost(); }
+var jumlahKursi=8, kursi=[], kunci=[], saya=-1, roomAktif=null, micNyala=false, camNyala=false, modeSaatIni="Popular", streamGuru=null, penontonLive=0, detik=0, timerJalan=null, kursiDipilih=-1;
+var modeNaik='langsung'; var bolehOffMicSendiri=true; var micOrang={}; var camOrang={}; var daftarPermintaan=[];
+var sayaAdalahHost=false; var sayaKepsek=false; var kameraDepan=true;
+var audioCtx=null, analyser=null, dataSuara=null, intervalSuara=null, sedangBicara=false;
+var warnaFoto=["#FF4757","#FFA502","#2ED573","#1E90FF","#7C3AED","#FF00AA","#00CEC9"];
+var daftarUndangan=[]; var undanganAktif=null; var nomorPengunjung=0;
+function cariAnggota(nama){ return ANGGOTA.find(a=>a.nama===nama); }
+function sandiPemilik(nama){ var a=cariAnggota(nama); return a?a.sandi:""; }
+function fotoHTML(a){ if(!a) return "G"; if(a.foto && a.foto.startsWith("data:")) return `<img src="${a.foto}">`; return a.foto||a.nama.charAt(0).toUpperCase(); }
+function fotoKartuHTML(rm){ var a=cariAnggota(rm.host); if(a && a.foto && a.foto.startsWith("data:")) return `<img src="${a.foto}">`; if(a && a.foto && a.foto.length>1) return a.foto; return rm.host.charAt(0).toUpperCase(); }
+function namaPendek(nama){ if(!nama) return ""; return nama.split(",")[0].trim(); }
+function judulRapi(judul){ if(!judul) return "Live"; return judul.length>28 ? judul.slice(0,28)+"..." : judul; }
+function updateLabelStatus(){ return; }
+function scrollKomenKeBawah(halus){ var el=document.getElementById("listKomen"); if(!el) return; if(halus) el.scrollTo({top:el.scrollHeight, behavior:"smooth"}); else el.scrollTop=el.scrollHeight; }
+function tambahKomenHTML(html){ var el=document.getElementById("listKomen"); if(!el) return; var diBawah = (el.scrollHeight - el.scrollTop - el.clientHeight) < 120; el.innerHTML+=html; if(diBawah) scrollKomenKeBawah(true); simpanOtomatis(); }
+function namaPengunjungBaru(){ nomorPengunjung++; return "Pengunjung "+nomorPengunjung; }
+function updateBarUndangan(){
+  var bar=document.getElementById("barUndangan"); if(!bar) return;
+  if(daftarUndangan.length===0){ bar.style.display="none"; undanganAktif=null; return; }
+  undanganAktif=daftarUndangan[daftarUndangan.length-1];
+  document.getElementById("teksUndangan").innerText="Kamu Diundang "+undanganAktif.dari+" ke "+undanganAktif.judulRoom+" - Pencet untuk Masuk";
+  bar.style.display="flex";
+}
+function tutupBarUndangan(ev){ if(ev) ev.stopPropagation(); daftarUndangan=[]; undanganAktif=null; updateBarUndangan(); simpanOtomatis(); }
+function masukDariUndangan(ev){
+  if(!undanganAktif) return;
+  var idx=rooms.findIndex(r=>r.pemilik===undanganAktif.pemilik && r.type==="Obrolan");
+  if(idx<0) idx=rooms.findIndex(r=>r.pemilik===undanganAktif.pemilik);
+  if(idx>=0){ daftarUndangan=[]; updateBarUndangan(); masukRoom(idx); }
+}
+function bukaUndangTeman(){
+  if(!roomAktif) return alert("Masuk Room dulu.");
+  if(!sayaAdalahHost) return alert("Jadi Host dulu, baru bisa Undang Teman. Pencet 👑 Host, masukkan sandi.");
+  document.getElementById("cariUndangInput").value="";
+  gambarDaftarUndang();
+  document.getElementById("popupUndangTeman").style.display="flex";
+}
+function tutupUndangTeman(){ document.getElementById("popupUndangTeman").style.display="none"; }
+function gambarDaftarUndang(){
+  var q=(document.getElementById("cariUndangInput").value||"").toLowerCase();
+  var list=ANGGOTA.filter(a=>a.nama.toLowerCase().includes(q)||a.kelas.toLowerCase().includes(q));
+  var html="";
+  if(list.length===0) html="<p style='color:#888;font-size:13px'>Tidak ketemu. Coba ketik nama lengkapnya.</p>";
+  list.forEach(a=>{
+    var sudah = daftarUndangan.some(u=>u.ke===a.nama && u.pemilik===roomAktif.pemilik);
+    var isSaya = roomAktif && a.nama===roomAktif.pemilik;
+    html+=`<div class="rowUndang"><div class="ava" style="width:38px;height:38px;border-radius:50%;background:#eee;display:flex;align-items:center;justify-content:center;font-size:18px;overflow:hidden;flex-shrink:0">${fotoHTML(a)}</div><b>${a.nama}<br><small>${a.peran} • ${a.kelas}</small></b>${isSaya?`<span style="font-size:11px;background:#eee;padding:6px 8px;border-radius:10px">Ini Kamu</span>`:`<button class="${sudah?'sudah':''}" onclick="undangTemanByNama('${a.nama.replace(/'/g,"")}')">${sudah?'✅ Sudah Diundang':'✋ Undang'}</button>`}</div>`;
+  });
+  document.getElementById("listUndangTeman").innerHTML=html;
+}
+function undangTemanByNama(namaTeman){
+  if(!roomAktif || !sayaAdalahHost) return alert("Jadi Host dulu.");
+  var teman=cariAnggota(namaTeman); if(!teman) return;
+  if(teman.nama===roomAktif.pemilik) return alert("Itu Kamu sendiri.");
+  var sudah = daftarUndangan.some(u=>u.ke===teman.nama && u.pemilik===roomAktif.pemilik);
+  if(sudah) return alert(teman.nama+" sudah diundang.");
+  var und={dari:roomAktif.host, ke:teman.nama, kelasKe:teman.kelas, judulRoom:roomAktif.judul, pemilik:roomAktif.pemilik, waktu:new Date().toLocaleTimeString("id-ID")};
+  daftarUndangan.push(und);
+  gambarDaftarUndang(); updateBarUndangan();
+  if(roomAktif.type!=="Live") tambahKomenHTML(`<div class="pesan">Host mengundang ${teman.nama} - ${teman.kelas} untuk masuk ke Room ini.</div>`);
+  else document.getElementById("listKomenLive").innerHTML+=`<p>Host mengundang ${teman.nama} - ${teman.kelas} untuk masuk.</p>`;
+  simpanOtomatis();
+  alert("✅ Undangan terkirim ke "+teman.nama+" - "+teman.kelas+"\nDi HP-nya muncul Bar Kuning di Beranda: Kamu Diundang "+roomAktif.host);
+}
+function gambarHostBar(){ var bar=document.getElementById("hostBar"); bar.innerHTML=`<span class="chipHost semua" onclick="bukaSemuaHost()">👑 Semua Host • ${ANGGOTA.length}</span>`; }
+function bukaSemuaHost(){ document.getElementById("cariHostInput").value=""; gambarSemuaHost(); document.getElementById("popupSemuaHost").style.display="flex"; }
+function tutupSemuaHost(){ document.getElementById("popupSemuaHost").style.display="none"; }
+function gambarSemuaHost(){ var q=(document.getElementById("cariHostInput").value||"").toLowerCase(); var list=ANGGOTA.filter(a=>a.nama.toLowerCase().includes(q)||a.kelas.toLowerCase().includes(q)); var html="<div style='font-weight:bold;margin:10px 0'>👑 Kepsek + Guru</div>"; list.filter(a=>a.peran!=="Siswa").forEach(a=>{ html+=`<div class="itemHost" onclick="bukaProfilHost('${a.nama.replace(/'/g,"")}')"><div class="ava">${fotoHTML(a)}</div><div><b>${a.nama}</b><br><small>${a.peran} • ${a.kelas} • ${a.jmlRoom} Room</small></div><span style="margin-left:auto">›</span></div>`; }); html+="<div style='font-weight:bold;margin:10px 0'>🎓 Siswa - Semua Host Room-nya Sendiri</div>"; list.filter(a=>a.peran==="Siswa").forEach(a=>{ html+=`<div class="itemHost" onclick="bukaProfilHost('${a.nama.replace(/'/g,"")}')"><div class="ava">${fotoHTML(a)}</div><div><b>${a.nama}</b><br><small>Siswa • ${a.kelas} • 1 Room</small></div><span style="margin-left:auto">›</span></div>`; }); document.getElementById("listSemuaHost").innerHTML=html; }
+function gambarListHostKepsek(){
+  var el=document.getElementById("listHostKepsek"); if(!el) return;
+  document.getElementById("totalHostKepsek").innerText=ANGGOTA.length;
+  var html="";
+  ANGGOTA.forEach((a,idx)=>{
+    var isKepsek = a.nama===NAMA_KEPSEK;
+    html+=`<div class="rowHost"><span>${a.peran==="Siswa"?"🎓":"👨‍🏫"}</span><b>${a.nama}<br><small style="color:#888;font-weight:normal">${a.peran} • ${a.kelas}</small></b>${isKepsek?`<span style="font-size:11px;background:#FFA502;padding:4px 8px;border-radius:10px">KEPSEK</span>`:`<button onclick="hapusHostKepsek(${idx})" style="background:#FF4757;color:#fff">➖ Kurang</button>`}</div>`;
+  });
+  el.innerHTML=html;
+}
+function tambahHostBaru(){
+  if(!sayaKepsek) return alert("Hanya Kepsek.");
+  var nama=document.getElementById("namaHostBaru").value.trim();
+  var peran=document.getElementById("peranHostBaru").value;
+  var kelas=document.getElementById("kelasHostBaru").value;
+  var sandi=document.getElementById("sandiHostBaru").value.trim();
+  if(!nama) return alert("Isi nama Host baru dulu, Pak.");
+  if(!sandi) return alert("Isi sandi Host baru dulu, Pak.");
+  if(cariAnggota(nama)) return alert("Nama sudah ada, Pak. Pakai nama lain.");
+  var baru={nama:nama, kelas:kelas, peran:peran, sandi:sandi, jmlRoom:peran==="Guru"?2:1, foto:nama.charAt(0).toUpperCase()};
+  ANGGOTA.push(baru);
+  if(peran==="Guru"){ GURU_DATA.push({nama:nama, kelas:kelas, peran:"Guru", materi:"Tematik "+kelas, sandi:sandi}); }
+  document.getElementById("namaHostBaru").value=""; document.getElementById("sandiHostBaru").value="";
+  gambarListHostKepsek(); gambarHostBar(); refreshRooms(); simpanOtomatis();
+  alert("✅ Host baru ditambah: "+nama+" ("+peran+" • "+kelas+") - Sudah punya Room sendiri.");
+}
+function hapusHostKepsek(idx){
+  if(!sayaKepsek) return alert("Hanya Kepsek.");
+  var a=ANGGOTA[idx]; if(!a) return;
+  if(a.nama===NAMA_KEPSEK) return alert("Kepsek tidak bisa dihapus.");
+  if(!confirm("Kurang / Hapus Host ini?\n"+a.nama+" ("+a.peran+" • "+a.kelas+")")) return;
+  ANGGOTA.splice(idx,1);
+  var gi=GURU_DATA.findIndex(g=>g.nama===a.nama); if(gi>=0) GURU_DATA.splice(gi,1);
+  gambarListHostKepsek(); gambarHostBar(); refreshRooms(); simpanOtomatis();
+  alert("Host dihapus: "+a.nama);
+}
+function kurangHostTerakhir(){
+  if(!sayaKepsek) return alert("Hanya Kepsek.");
+  if(ANGGOTA.length<=1) return alert("Tinggal Kepsek saja.");
+  var terakhir=ANGGOTA[ANGGOTA.length-1];
+  if(terakhir.nama===NAMA_KEPSEK) return alert("Kepsek tidak bisa dihapus.");
+  if(!confirm("Kurang Host terakhir?\n"+terakhir.nama)) return;
+  ANGGOTA.pop();
+  var gi=GURU_DATA.findIndex(g=>g.nama===terakhir.nama); if(gi>=0) GURU_DATA.splice(gi,1);
+  gambarListHostKepsek(); gambarHostBar(); refreshRooms(); simpanOtomatis();
+}
+function scrollKeKelolaHost(){ var el=document.getElementById("boxKelolaHostKepsek"); if(el){ el.scrollIntoView({behavior:"smooth", block:"start"}); } }
+function bukaProfilHost(nama){ var a=cariAnggota(nama); if(!a) return; profilDibuka=a; tutupSemuaHost(); document.getElementById("fotoProfilBesar").innerHTML=fotoHTML(a); document.getElementById("namaProfil").innerText=a.nama; var rm=rooms.find(r=>r.pemilik===a.nama); document.getElementById("isiProfil").innerHTML=`Peran: <b>${a.peran}</b><br>Kelas: ${a.kelas}<br>Room: ${a.jmlRoom} Room<br>Status Room: ${rm && rm.privat ? "🔒 Terkunci - Pakai Sandi" : "🌍 Terbuka"}<br>Orang di Room: ${rm ? (rm.orang||0) : 0} orang`; document.getElementById("popupProfil").style.display="flex"; }
+function masukRoomDariProfil(){ if(!profilDibuka) return; tutupProfil(); var idx=rooms.findIndex(r=>r.pemilik===profilDibuka.nama && r.type==="Obrolan"); if(idx>=0) masukRoom(idx); }
+function lihatProfil(){ if(roomAktif) bukaProfilHost(roomAktif.host); }
+function tutupProfil(){ document.getElementById("popupProfil").style.display="none"; }
+function gambarPilihEmoji(){ var box=document.getElementById("pilihEmojiBox"); box.innerHTML=""; EMOJI_PILIH.forEach(e=>{ box.innerHTML+=`<span onclick="pilihEmojiFoto(this,'${e}')" class="${fotoBaruDipilih===e?'pilih':''}">${e}</span>`; }); }
+function pilihEmojiFoto(el, e){ fotoBaruDipilih=e; document.getElementById("fotoPengaturanPreview").innerHTML=e; gambarPilihEmoji(); }
+function previewUploadFoto(ev){ var f=ev.target.files[0]; if(!f) return; var rd=new FileReader(); rd.onload=function(){ fotoBaruDipilih=rd.result; document.getElementById("fotoPengaturanPreview").innerHTML=`<img src="${fotoBaruDipilih}">`; }; rd.readAsDataURL(f); }
+function simpanFotoProfil(){ if(!sayaAdalahHost || !roomAktif) return alert("Hanya Host."); if(!fotoBaruDipilih) return alert("Pilih emoji atau upload foto dulu."); var a=cariAnggota(roomAktif.pemilik); if(a) a.foto=fotoBaruDipilih; gambarHostBar(); filterBeranda(modeSaatIni); if(roomAktif.host===a.nama){ document.getElementById("avatarKecil").innerHTML=fotoHTML(a); document.getElementById("avatarHago").innerHTML=fotoHTML(a); document.getElementById("fotoKecil2").innerHTML=fotoHTML(a); } alert("Foto Profil disimpan."); simpanOtomatis(); }
+function keluarJadiPengunjung(){ if(saya>0){ kursi[saya]=null; camOrang[saya]=false; micOrang[saya]=false; } saya=-1; sayaAdalahHost=false; sayaKepsek=false; micNyala=false; camNyala=false; var am=document.getElementById("audioMonitor"); if(am) am.srcObject=null; updateTombolHost(); gambarKursi(); updateTombolCamPesta(); updateLabelStatus(); if(roomAktif) tambahKomenHTML(`<div class="pesan">Kamu keluar dari Host - Sekarang jadi Pengunjung.</div>`); simpanOtomatis(); }
+function klikTombolHost(){ if(sayaAdalahHost){ if(confirm("Keluar dari Host? Jadi Pengunjung lagi?")){ keluarJadiPengunjung(); } return; } document.getElementById("namaHostPopup").innerText=roomAktif?roomAktif.host:""; document.getElementById("inputSandiHost").value=""; document.getElementById("popupHost").style.display="flex"; }
+function tutupPopupHost(){ document.getElementById("popupHost").style.display="none"; }
+function cekSandiHost(){ var v=document.getElementById("inputSandiHost").value.trim(); if(!v) return alert("Masukkan Sandi Host dulu."); if(roomAktif && v===sandiPemilik(roomAktif.pemilik)){ if(saya>0){ kursi[saya]=null; camOrang[saya]=false; micOrang[saya]=false; } saya=-1; sayaAdalahHost=true; sayaKepsek=(roomAktif.pemilik===NAMA_KEPSEK); tutupPopupHost(); updateTombolHost(); gambarKursi(); updateTombolCamPesta(); updateLabelStatus(); if(roomAktif.type!=="Live") tambahKomenHTML(`<div class="pesan">Kamu sekarang Host - Duduk di kotak Host saja.</div>`); simpanOtomatis(); alert("Masuk sebagai Host - "+roomAktif.host + (sayaKepsek ? " (Kepsek)" : "")); return; } alert("Sandi Host salah."); }
+function updateTombolHost(){ var btn=document.getElementById("btnHost"); if(sayaAdalahHost){ btn.innerText="👑 Host: ON"; btn.className="hostBtn on"; document.getElementById("btnAturBawah").style.display="block"; } else { btn.innerText="👑 Host"; btn.className="hostBtn"; document.getElementById("btnAturBawah").style.display="none"; } var btnEdit=document.getElementById("btnEditJudulLive"); if(btnEdit) btnEdit.style.display = sayaAdalahHost ? "block" : "none"; var btnMenuEdit=document.getElementById("btnMenuEditJudul"); if(btnMenuEdit) btnMenuEdit.style.display = sayaAdalahHost ? "block" : "none"; }
+function updateTombolCamPesta(){ var label=document.getElementById("labelCamBawah"); var btn=document.getElementById("btnCamPesta"); if(!label) return; var kursiSaya = sayaAdalahHost ? 0 : saya; var on = camOrang[kursiSaya]===true || (roomAktif && roomAktif.type==="Live" && camNyala); label.innerText = on ? "Cam ON" : "Cam OFF"; if(btn) btn.style.background = on ? "#2ED573" : ""; if(btn) btn.classList.toggle("aktif", on); }
+function bukaDaftarSandi(){ if(!sayaAdalahHost || !sayaKepsek) return alert("Hanya Kepsek di Room-nya sendiri."); var html="<table class='tabelSandi'><tr><th>Nama</th><th>Peran</th><th>Sandi</th></tr>"; ANGGOTA.forEach(a=>{ html+=`<tr><td>${a.nama}</td><td>${a.peran}</td><td><b>${a.nama===NAMA_KEPSEK ? "•••••••• (Sandi Kepsek - Rahasia)" : a.sandi}</b></td></tr>`; }); html+="</table><p style='font-size:12px;color:#888'>Kepsek bisa lihat sandi Guru + Siswa. Sandi Kepsek sendiri disembunyikan.</p>"; document.getElementById("isiDaftarSandi").innerHTML=html; document.getElementById("popupDaftarSandi").style.display="flex"; }
+function tutupDaftarSandi(){ document.getElementById("popupDaftarSandi").style.display="none"; }
+function gantiSandiSaya(){ if(!sayaAdalahHost) return alert("Hanya Host."); var lama=document.getElementById("sandiLama").value.trim(); var baru=document.getElementById("sandiBaruSaya").value.trim(); if(!lama || !baru) return alert("Isi Sandi Lama dan Sandi Baru."); var pemilik=cariAnggota(roomAktif.pemilik); if(lama!==pemilik.sandi) return alert("Sandi Lama salah."); pemilik.sandi=baru; var g=GURU_DATA.find(x=>x.nama===roomAktif.pemilik); if(g) g.sandi=baru; document.getElementById("sandiLama").value=""; document.getElementById("sandiBaruSaya").value=""; alert("Sandi berhasil diganti. Cuma Host + Kepsek yang tahu."); simpanOtomatis(); }
+function cariRoom(){ var q=prompt("Cari Guru / Siswa:"); if(!q) return; var hasil=rooms.filter(r=>r.host.toLowerCase().includes(q.toLowerCase())||r.judul.toLowerCase().includes(q.toLowerCase())); if(hasil.length===0) return alert("Tidak ketemu: "+q); var grid=document.getElementById("gridBeranda"); grid.innerHTML=""; hasil.forEach(rm=>{ var idx=rooms.indexOf(rm); grid.innerHTML+=`<div class="kartu" onclick="masukRoom(${idx})"><div class="foto" style="background:#1E90FF">${fotoKartuHTML(rm)}</div><div class="isi"><b>${rm.judul}</b><br><small>${rm.host} • ${rm.kelas}</small></div></div>`; }); document.getElementById("infoTab").innerText="Hasil cari: "+q; }
+function buatRoomBaru(){ var nama=prompt("Nama Room baru (Guru saja, Siswa cuma 1 Room):"); if(!nama) return; alert("Room "+nama+" dibuat!"); }
+function klikMenuBawah(n){ if(n==="Party"){ document.getElementById("beranda").style.display="block"; document.getElementById("room").style.display="none"; updateBarUndangan(); filterBeranda(modeSaatIni); } else if(n==="Game"){ alert("Game: Tebak-tebakan pelajaran."); } else if(n==="Discover"){ filterBeranda("semua"); } else if(n==="Message"){ alert("Pesan sudah dihilangkan. Pakai Komentar saja."); } else if(n==="Me"){ bukaSemuaHost(); } }
+function bukaMenu(){ document.getElementById("judulPopup").innerText="Menu - "+(roomAktif?roomAktif.host:""); var btnMenuEdit=document.getElementById("btnMenuEditJudul"); if(btnMenuEdit) btnMenuEdit.style.display = sayaAdalahHost ? "block" : "none"; document.getElementById("popupMenu").style.display="flex"; }
+function tutupMenu(){ document.getElementById("popupMenu").style.display="none"; }
+function editJudul(){ if(!sayaAdalahHost) return alert("Hanya pemilik Room yang bisa ganti judul."); tutupMenu(); var baru=prompt("Judul baru - Hanya Pemilik Room ("+roomAktif.pemilik+"):", roomAktif?roomAktif.judul:""); if(!baru) return; roomAktif.judul=baru.trim(); document.getElementById("judulRoom").innerText=judulRapi(baru); filterBeranda(modeSaatIni); simpanOtomatis(); alert("Judul Room diganti jadi: "+baru); }
+function simpanJudulRoom(){
+  if(!sayaAdalahHost || !roomAktif) return alert("Hanya pemilik Room yang bisa ganti judul.");
+  var baru=document.getElementById("inputJudulRoom").value.trim();
+  if(!baru) return alert("Ketik judul Room baru dulu.");
+  roomAktif.judul=baru;
+  document.getElementById("judulRoom").innerText=judulRapi(baru);
+  filterBeranda(modeSaatIni);
+  simpanOtomatis();
+  alert("Judul Room diganti jadi: "+baru);
+}
+function resetJudulRoom(){
+  if(!sayaAdalahHost || !roomAktif) return alert("Hanya pemilik Room.");
+  roomAktif.judul = roomAktif.judulAwal || ("Room "+roomAktif.host);
+  document.getElementById("inputJudulRoom").value=roomAktif.judul;
+  document.getElementById("judulRoom").innerText=judulRapi(roomAktif.judul);
+  filterBeranda(modeSaatIni); simpanOtomatis();
+  alert("Judul dikembalikan ke awal: "+roomAktif.judul);
+}
+function bagikanLive(){ var teks="Ayo gabung "+(roomAktif?roomAktif.judul:"")+" - SDN Kayakah"; if(navigator.share){ navigator.share({title:"SDN Kayakah", text:teks, url:location.href}); } else { prompt("Copy link ini:", location.href); } }
+function laporkan(){ tutupMenu(); var alasan=prompt("Alasan laporkan:"); if(alasan) alert("Terima kasih. Laporan dikirim ke Kepsek."); }
+function lihatPeringkat(){ alert("Peringkat Live: No.99+"); }
+function lihatTimer(){ alert("Live sudah berjalan: "+document.getElementById("timerLive").innerText); }
+function lihatAturan(){ alert("Aturan: Kirim pesan baik, sopan, berkaitan dengan pelajaran."); }
+function selesaiLive(){ if(!confirm("Selesai Live? Mic + Cam dimatikan, tapi Kamu tetap Host di Room ini.")) return; matikanKameraGuru(); micNyala=false; camNyala=false; camOrang={}; setTandaSuara(false,0,true); updateTombolCamPesta(); updateLabelStatus(); updateLiveHago(); if(roomAktif && roomAktif.type==="Live"){ document.getElementById("listKomenLive").innerHTML+=`<p>Live selesai. Host tetap di Room.</p>`; } else if(roomAktif){ tambahKomenHTML(`<div class="pesan">Live selesai. Host tetap di Room.</div>`); } updateTombolHost(); simpanOtomatis(); }
+function keluarRoom(){ tutupMenu(); if(!confirm("Keluar Room? Kembali ke Beranda.")) return; kembaliBeranda(); }
+function bukaPengaturanHost(){
+  if(!sayaAdalahHost) return alert("Klik tombol 👑 Host dulu, masukkan Sandi.");
+  var a=cariAnggota(roomAktif.pemilik);
+  fotoBaruDipilih=a ? a.foto : "";
+  document.getElementById("fotoPengaturanPreview").innerHTML=fotoHTML(a);
+  gambarPilihEmoji();
+  document.getElementById("infoKursiPopup").innerText=jumlahKursi;
+  document.getElementById("labelModeNaik").innerText= modeNaik==='langsung'?'Bebas - Langsung Duduk':'Host Undang';
+  document.getElementById("labelPemilikRoom").innerText = roomAktif.pemilik + " - Cuma dia yang bisa ganti judul";
+  document.getElementById("inputJudulRoom").value = roomAktif.judul;
+  updateBoxSandi();
+  var isKepsek = sayaKepsek && roomAktif.pemilik===NAMA_KEPSEK;
+  document.getElementById("boxKepsekAtas").style.display = isKepsek ? "block" : "none";
+  document.getElementById("boxKelolaHostKepsek").style.display = isKepsek ? "block" : "none";
+  if(isKepsek) gambarListHostKepsek();
+  document.getElementById("popupPengaturan").style.display="flex";
+}
+function tutupPengaturan(){ document.getElementById("popupPengaturan").style.display="none"; }
+function updateBoxSandi(){ if(!roomAktif) return; document.getElementById("labelPrivasi").innerText = roomAktif.privat ? "🔒 Terkunci" : "🌍 Terbuka"; document.getElementById("boxSandi").style.display = roomAktif.privat ? "block" : "none"; var info=document.getElementById("infoSandiAktif"); if(roomAktif.privat){ info.style.display="block"; info.innerHTML="🔒 Room Terkunci. Sandi Room: <b>"+sandiPemilik(roomAktif.pemilik)+"</b> - Cuma Host + Kepsek yang lihat di sini. Pengunjung harus ketik sandi ini."; } else info.style.display="none"; document.getElementById("labelPrivasiRoom").innerText = roomAktif.privat ? "🔒 Terkunci" : "🌍 Terbuka"; }
+function setPublik(){ if(!sayaAdalahHost) return alert("Hanya Host."); roomAktif.privat=false; updateBoxSandi(); filterBeranda(modeSaatIni); if(roomAktif.type!=="Live") tambahKomenHTML(`<div class="pesan">Host: 🌍 Room Dibuka - Semua boleh masuk, tanpa sandi.</div>`); simpanOtomatis(); }
+function setPrivat(){ if(!sayaAdalahHost) return alert("Hanya Host."); roomAktif.privat=true; updateBoxSandi(); document.getElementById("inputSandiBaru").focus(); }
+function simpanSandi(){ if(!sayaAdalahHost) return alert("Hanya Host."); var s=document.getElementById("inputSandiBaru").value.trim(); if(!s) return alert("Ketik sandi dulu."); var pemilik=cariAnggota(roomAktif.pemilik); if(pemilik) pemilik.sandi=s; var g=GURU_DATA.find(x=>x.nama===roomAktif.pemilik); if(g) g.sandi=s; roomAktif.privat=true; updateBoxSandi(); filterBeranda(modeSaatIni); alert("Sandi disimpan. Room Terkunci. Pengunjung harus pakai sandi ini."); simpanOtomatis(); }
+function setModeNaik(m){ modeNaik=m; document.getElementById("labelModeNaik").innerText=m==='langsung'?'Bebas - Langsung Duduk':'Host Undang'; simpanOtomatis(); }
+function bukaKunciSemuaKursi(){ if(!sayaAdalahHost) return alert("Hanya Host."); for(var i=1;i<jumlahKursi;i++) kunci[i]=false; tutupPengaturan(); gambarKursi(); simpanOtomatis(); alert("Semua kursi dibuka - Bebas lagi."); }
+function kunciSemuaKursi(){ if(!sayaAdalahHost) return alert("Hanya Host."); for(var i=1;i<jumlahKursi;i++){ if(!kursi[i]) kunci[i]=true; } tutupPengaturan(); gambarKursi(); simpanOtomatis(); alert("Semua kursi kosong dikunci."); }
+function toggleOffMicSendiri(){
+  var i=kursiDipilih;
+  if(!sayaAdalahHost) return alert("Hanya Host.");
+  if(i<=0) return;
+  bolehOffMicSendiri = !bolehOffMicSendiri;
+  document.getElementById("btnOffMicSendiri").innerText = bolehOffMicSendiri ? "🎤 Boleh Off Mic Sendiri: ON" : "🔇 Tidak Boleh Off Mic Sendiri: OFF";
+  document.getElementById("btnOffMicSendiri").style.background = bolehOffMicSendiri ? "#2ED573" : "#FF4757";
+  document.getElementById("btnOffMicSendiri").style.color = "#fff";
+  if(roomAktif) tambahKomenHTML(`<div class="pesan">Host: Pengunjung ${bolehOffMicSendiri?"boleh":"tidak boleh"} Off Mic sendiri.</div>`);
+  simpanOtomatis();
+}
+function updatePanelPermintaan(){ var badge=document.getElementById("badgePermintaan"); if(badge){ badge.style.display="none"; } var panel=document.getElementById("panelPermintaan"); if(panel) panel.style.display="none"; }
+function lihatPermintaan(){
+  if(!sayaAdalahHost){ alert("Hanya Host yang bisa mengundang. Kalau kursi Bebas, pengunjung bisa langsung duduk."); return; }
+  if(!roomAktif || roomAktif.type==="Live"){ alert("Di Live tidak ada Undang Kursi. Di Live, Mic Guru saja."); return; }
+  var html="";
+  for(var i=1;i<jumlahKursi;i++){
+    if(kunci[i]){
+      html+=`<div style="display:flex;gap:6px;align-items:center;padding:10px 0;border-bottom:1px solid #eee"><span>🔒 Kursi No ${i+1} - Terkunci</span><span style="margin-left:auto;background:#eee;padding:8px 12px;border-radius:10px;color:#888">Tidak Bisa Diundang</span></div>`;
+    } else if(kursi[i]){
+      html+=`<div style="display:flex;gap:6px;align-items:center;padding:10px 0;border-bottom:1px solid #eee"><span>✅ Kursi No ${i+1} - Sudah diisi: ${kursi[i]}</span><span style="margin-left:auto;background:#eee;padding:8px 12px;border-radius:10px;color:#888">Sudah Penuh</span></div>`;
+    } else {
+      html+=`<div style="display:flex;gap:6px;align-items:center;padding:10px 0;border-bottom:1px solid #eee"><span>🪑 Kursi No ${i+1} - Kosong - Bebas</span><button onclick="undangPengunjung(${i})" style="background:#2ED573;color:#fff;border:none;padding:8px 12px;border-radius:10px;margin-left:auto;cursor:pointer">✋ Undang Naik</button></div>`;
+    }
+  }
+  document.getElementById("listPermintaanPopup").innerHTML = html + `<p style="font-size:12px;color:#888">Kalau kursi dikunci, Host harus buka kunci dulu di kotak kursinya, baru bisa Undang. Kalau mode Bebas, pengunjung bisa duduk sendiri tanpa diundang.</p>`;
+  document.getElementById("popupPermintaan").style.display="flex";
+}
+function tutupPermintaan(){ document.getElementById("popupPermintaan").style.display="none"; }
+function undangPengunjung(i){
+  if(!sayaAdalahHost) return alert("Hanya Host.");
+  if(kunci[i]){ alert("Kursi No "+(i+1)+" terkunci. Buka kunci dulu, baru bisa Undang."); return; }
+  if(kursi[i]){ alert("Kursi No "+(i+1)+" sudah ada orangnya."); return; }
+  kursi[i]=namaPengunjungBaru();
+  tutupPermintaan();
+  gambarKursi(); updateLabelStatus();
+  if(roomAktif) tambahKomenHTML(`<div class="pesan">Host: ✋ Mengundang Pengunjung naik ke Kursi No ${i+1}. Silakan naik.</div>`);
+  simpanOtomatis();
+  alert("✅ Pengunjung diundang naik ke Kursi No "+(i+1));
+}
+function undangDariKursi(){
+  var i=kursiDipilih;
+  if(!sayaAdalahHost) return alert("Hanya Host.");
+  if(i===0) return alert("Ini kursi Host.");
+  if(kunci[i]) return alert("Kursi ini terkunci. Buka kunci dulu.");
+  if(kursi[i]) return alert("Kursi sudah ada orangnya.");
+  tutupPopupKursi();
+  undangPengunjung(i);
+}
+function aksiMintaKursi(){ alert("Sekarang mode Bebas. Klik kursi kosong saja, langsung duduk."); }
+function aksiOffMicOrang(){ if(!sayaAdalahHost) return alert("Hanya Host."); var i=kursiDipilih; micOrang[i]=false; if(i===(sayaAdalahHost?0:saya) && streamGuru) streamGuru.getAudioTracks().forEach(t=>t.enabled=false); var a=document.getElementById("audioMonitor"); if(a) a.srcObject=null; micNyala=false; tutupPopupKursi(); gambarKursi(); updateLabelStatus(); simpanOtomatis(); }
+function aksiOnMicOrang(){ if(!sayaAdalahHost) return alert("Hanya Host."); var i=kursiDipilih; micOrang[i]=true; tutupPopupKursi(); gambarKursi(); simpanOtomatis(); }
+function aksiOffCamOrang(){ if(!sayaAdalahHost) return alert("Hanya Host."); var i=kursiDipilih; camOrang[i]=false; if(i===(sayaAdalahHost?0:saya) && streamGuru) streamGuru.getVideoTracks().forEach(t=>t.enabled=false); tutupPopupKursi(); gambarKursi(); updateTombolCamPesta(); simpanOtomatis(); }
+function aksiOnCamOrang(){ if(!sayaAdalahHost) return alert("Hanya Host."); var i=kursiDipilih; camOrang[i]=true; tutupPopupKursi(); gambarKursi(); updateTombolCamPesta(); simpanOtomatis(); }
+function filterBeranda(t){ modeSaatIni=t; ["tabIkuti","tabPopular","tabLive","tabPesta"].forEach(id=>document.getElementById(id).classList.remove("on")); if(t==="Live") document.getElementById("tabLive").classList.add("on"); if(t==="Pesta") document.getElementById("tabPesta").classList.add("on"); if(t==="Popular") document.getElementById("tabPopular").classList.add("on"); if(t==="semua") document.getElementById("tabIkuti").classList.add("on"); var list=[], info=""; if(t==="Live"){ list=roomsLive; info="🔴 Live - Live Guru + Kepsek"; } else if(t==="Popular"){ list=roomsObrolan.slice(0,12); info="🔥 Popular - Angka di dekat Popular = jumlah orang di dalam"; } else if(t==="Pesta"){ list=roomsObrolan; info="💬 Pesta - Semua Room Obrolan"; } else { list=rooms; info="Semua Room - Klik Room saja"; } document.getElementById("infoTab").innerText=info; var grid=document.getElementById("gridBeranda"); grid.innerHTML=""; list.forEach((rm)=>{ var idx=rooms.indexOf(rm); var w=warnaFoto[idx % warnaFoto.length]; var keterangan=""; var jmlOrang = rm.orang||0; var diundang = daftarUndangan.some(u=>u.pemilik===rm.pemilik); if(rm.privat){ keterangan="🔒 Terkunci - Perlu sandi • "+jmlOrang+" orang di dalam"; } else if(t==="Popular"){ keterangan="🌍 Terbuka - "+jmlOrang+" orang di dalam - klik untuk masuk"; } else if(rm.type==="Live"){ keterangan="👀 "+jmlOrang+" pengunjung di dalam"; } else { keterangan="✉️ "+jmlOrang+" orang di dalam"; } if(diundang) keterangan="🔴 Diundang - "+keterangan; grid.innerHTML+=`<div class="kartu ${diundang?'diundang':''}" onclick="masukRoom(${idx})">${diundang?`<span class="badgeDiundang">🔴 Diundang</span>`:""}<div class="foto" style="background:${w}">${fotoKartuHTML(rm)}</div><div class="isi"><b>${rm.judul}</b><br><small>${rm.host} • ${rm.kelas}</small><br><small>${keterangan}</small></div></div>`; }); }
+function masukRoom(i){ var calon=rooms[i]; if(calon.privat){ var masuk=prompt("🔒 Room ini Terkunci.\nMasukkan sandi Room ini:"); if(masuk===null) return; if(masuk.trim()!==sandiPemilik(calon.pemilik)){ alert("Sandi salah. Tidak bisa masuk."); return; } } matikanKameraGuru(); roomAktif=calon; jumlahKursi=8; kursi=[]; kunci=[]; micOrang={}; camOrang={}; daftarPermintaan=[]; sayaAdalahHost=false; sayaKepsek=false; saya=-1; var isLive=roomAktif.type==="Live"; for(var k=0;k<jumlahKursi;k++){ kursi.push(k===0?roomAktif.host:null); kunci.push(false); camOrang[k]=false; micOrang[k]=false; } penontonLive=0; document.getElementById("beranda").style.display="none"; document.getElementById("room").style.display="block"; document.getElementById("judulRoom").innerText=judulRapi(roomAktif.judul); document.getElementById("labelMode").innerText=isLive?"LIVE":"PESTA"; document.getElementById("labelPopularPesta").innerText = (modeSaatIni==="Popular" && !isLive) ? "🔥 0" : ""; document.getElementById("labelPrivasiRoom").innerText = roomAktif.privat ? "🔒 Terkunci" : "🌍 Terbuka"; document.getElementById("areaLive").style.display=isLive?"block":"none"; document.getElementById("areaPesta").style.display=isLive?"none":"block"; document.getElementById("pestaBawah").style.display=isLive?"none":"block"; document.getElementById("namaGuruFull").innerText=roomAktif.host; document.getElementById("namaSambutan").innerText=roomAktif.host; var aHost=cariAnggota(roomAktif.host); document.getElementById("avatarKecil").innerHTML=fotoHTML(aHost); document.getElementById("avatarHago").innerHTML=fotoHTML(aHost); document.getElementById("fotoKecil2").innerHTML=fotoHTML(aHost); document.getElementById("listKomenLive").innerHTML=""; document.getElementById("listKomen").innerHTML="<div class='pesan'>Selamat datang di "+roomAktif.judul+" - Room "+(roomAktif.privat?"Terkunci - Kamu sudah pakai sandi":"Terbuka")+" - Kursi Bebas, klik kursi kosong untuk duduk.</div>"; micNyala=false; camNyala=false; detik=0; setTandaSuara(false,0,true); updateTombolCamPesta(); if(timerJalan) clearInterval(timerJalan); timerJalan=setInterval(()=>{ detik++; var m=Math.floor(detik/60), s=detik%60; document.getElementById("timerLive").innerText=(m<10?"0"+m:m)+":"+(s<10?"0"+s:s); },1000); updatePanelPermintaan(); updateLiveHago(); gambarKursi(); updateTombolHost(); updateLabelStatus(); if(!isLive){ matikanKameraGuru(); } simpanOtomatis(); setTimeout(function(){ scrollKomenKeBawah(false); },100); }
+function kembaliBeranda(){ if(roomAktif){ var jml = kursi.filter((x,idx)=>x && idx!==0).length; roomAktif.orang=jml; } matikanKameraGuru(); if(timerJalan) clearInterval(timerJalan); tutupMenu(); tutupProfil(); tutupPopupKursi(); tutupPopupHost(); tutupUndangTeman(); var a2=document.getElementById("audioMonitor"); if(a2) a2.srcObject=null; setTandaSuara(false,0,true); saya=-1; document.getElementById("room").style.display="none"; document.getElementById("beranda").style.display="block"; updateBarUndangan(); filterBeranda(modeSaatIni); simpanOtomatis(); }
+function hitungKotak(){
+  var n=jumlahKursi; var lebar=window.innerWidth||430;
+  if(lebar>=1100){ if(n<=4) return {kolom:4, gap:8}; if(n<=8) return {kolom:4, gap:8}; if(n<=12) return {kolom:6, gap:8}; if(n<=20) return {kolom:6, gap:8}; return {kolom:8, gap:8}; }
+  if(lebar>=700){ if(n<=4) return {kolom:3, gap:6}; if(n<=8) return {kolom:4, gap:6}; if(n<=12) return {kolom:5, gap:6}; if(n<=20) return {kolom:6, gap:6}; return {kolom:6, gap:6}; }
+  if(n<=2) return {kolom:2, gap:2}; if(n<=4) return {kolom:2, gap:2}; if(n<=6) return {kolom:3, gap:2}; if(n<=9) return {kolom:3, gap:2}; if(n<=12) return {kolom:4, gap:2}; if(n<=20) return {kolom:5, gap:2}; return {kolom:6, gap:2};
+}
+function pasangVideoKotak(){ if(!streamGuru) return; var kursiSaya = sayaAdalahHost ? 0 : saya; if(kursiSaya<0) return; var v=document.getElementById("videoKotak"+kursiSaya); if(v && camOrang[kursiSaya]){ v.srcObject=streamGuru; v.play().catch(()=>{}); } }
+function gambarKursi(){ if(!roomAktif||roomAktif.type==="Live") return; var box=document.getElementById("kursiBox"); box.innerHTML=""; var cfg=hitungKotak(); box.style.gridTemplateColumns = "repeat("+cfg.kolom+",1fr)"; box.style.gap = cfg.gap+"px"; var kursiSaya = sayaAdalahHost ? 0 : saya; for(var i=0;i<jumlahKursi;i++){ var nama=kursi[i], k=kunci[i]; var isi, label, sub; if(i===0){ isi=fotoHTML(cariAnggota(roomAktif.host)); label=namaPendek(roomAktif.host); sub="Host"; } else if(k){ isi="🔒"; label="No "+(i+1); sub="Terkunci"; } else if(!nama){ isi="+"; label="No "+(i+1); sub="Bebas"; } else { isi=nama.charAt(0).toUpperCase(); label=nama; sub="Kamu"; } var camOn = (camOrang[i]===true) ? " camOn" : ""; var kursiSayaAktif2 = sayaAdalahHost ? 0 : saya; var bicara = (i===kursiSayaAktif2 && sedangBicara && micNyala) ? " bicara" : ""; var kelasTambah = (i===0?"host":"") + (i===saya && !sayaAdalahHost?" saya":"") + camOn + bicara + (k?" terkunci":""); var isiKotak = `<span class="emojiBesar">${isi}</span>`; if(camOrang[i]===true && i===kursiSaya && streamGuru){ isiKotak = `<video id="videoKotak${i}" autoplay playsinline muted></video>`; } var icon = ""; if(micOrang[i]===false) icon="🔇"; if(camOrang[i]===true) icon="📷 "+icon; if(i===0) icon="👑 "+icon; if(k) icon="🔒 "+icon; box.innerHTML+=`<div class="kotakVideo ${kelasTambah}" onclick="klikKursi(${i})">${isiKotak}${icon?`<span class="iconKotak">${icon}</span>`:""}<div class="namaDiKotak"><b>${label}</b><br>${sub}</div></div>`; } pasangVideoKotak(); }
+function klikKursi(i){
+  kursiDipilih=i; var nama=kursi[i], k=kunci[i];
+  document.getElementById("judulKursi").innerText = i===0 ? "Kursi Host - "+nama : "Kursi No "+(i+1);
+  if(sayaAdalahHost && i!==0 && !nama && !k){ document.getElementById("isiKursi").innerHTML="Kursi kosong - Bebas. Host bisa Undang orang naik ke sini, atau biarkan pengunjung duduk sendiri."; }
+  else { document.getElementById("isiKursi").innerHTML = i===0 ? "Host: "+nama+"<br>Kamera: "+(camOrang[i]?"📷 Cam ON":"📷 Cam OFF") : (k ? "🔒 Kursi terkunci - Tidak bisa diduduki, tidak bisa diundang. Host harus buka kunci dulu." : (!nama ? "🪑 Kursi Bebas - Klik Naik Kursi untuk langsung duduk." : "Diisi: "+nama+"<br>Mic: "+(micOrang[i]===false?"OFF - Dimatikan Host":"ON")+"<br>Kamera: "+(camOrang[i]?"📷 Cam ON":"📷 Cam OFF"))); }
+  var btnNaik=document.getElementById("btnNaikKursi"); var btnMinta=document.getElementById("btnMintaKursi");
+  if(!sayaAdalahHost && !nama && !k && i!==0){ btnNaik.style.display="block"; } else { btnNaik.style.display="none"; }
+  btnMinta.style.display="none";
+  var btnUndang=document.getElementById("btnUndangDariKursi");
+  if(sayaAdalahHost && i!==0 && !nama && !k){ btnUndang.style.display="block"; } else { btnUndang.style.display="none"; }
+  var btnOffSendiri=document.getElementById("btnOffMicSendiri");
+  if(sayaAdalahHost && nama && i!==0){
+    btnOffSendiri.style.display="block";
+    btnOffSendiri.innerText = bolehOffMicSendiri ? "🎤 Boleh Off Mic Sendiri: ON - Klik jadi OFF" : "🔇 Tidak Boleh Off Mic Sendiri: OFF - Klik jadi ON";
+    btnOffSendiri.style.background = bolehOffMicSendiri ? "#2ED573" : "#FF4757";
+    btnOffSendiri.style.color="#fff";
+  } else {
+    btnOffSendiri.style.display="none";
+  }
+  document.getElementById("btnTurunKursi").style.display = (nama && i!==0 && !sayaAdalahHost) ? "block" : "none";
+  document.getElementById("btnKunciKursi").style.display = sayaAdalahHost ? "block" : "none";
+  document.getElementById("btnKunciKursi").innerText = k ? "🔓 Buka Kunci Kursi Ini" : "🔒 Kunci Kursi Ini";
+  document.getElementById("btnOffMicOrang").style.display = (sayaAdalahHost && nama && i!==0 && micOrang[i]!==false) ? "block" : "none";
+  document.getElementById("btnOnMicOrang").style.display = (sayaAdalahHost && nama && i!==0 && micOrang[i]===false) ? "block" : "none";
+  document.getElementById("btnOffCamOrang").style.display = (sayaAdalahHost && nama && i!==0 && camOrang[i]===true) ? "block" : "none";
+  document.getElementById("btnOnCamOrang").style.display = (sayaAdalahHost && nama && i!==0 && camOrang[i]!==true) ? "block" : "none";
+  document.getElementById("popupKursi").style.display="flex";
+}
+function tutupPopupKursi(){ document.getElementById("popupKursi").style.display="none"; }
+function aksiNaikKursi(){ var i=kursiDipilih; if(i<0) return; if(sayaAdalahHost){ alert("Kamu sudah Host. Klik tombol Host: ON dulu untuk keluar jadi Pengunjung, baru bisa naik kotak."); return; } if(kunci[i]){ alert("Kursi ini terkunci. Tidak bisa duduk."); return; } if(modeNaik!=='langsung' && !sayaAdalahHost){ alert("Mode sekarang Host Undang. Tunggu Host Undang dulu."); return; } if(kursi[i]){ alert("Kursi sudah ada orangnya."); return; } if(saya>0) { kursi[saya]=null; camOrang[saya]=false; micOrang[saya]=false; } kursi[i]=namaPengunjungBaru(); saya=i; micOrang[i]=false; camOrang[i]=false; tutupPopupKursi(); gambarKursi(); updateTombolCamPesta(); updateLabelStatus(); tambahKomenHTML(`<div class="pesan">${kursi[i]} duduk di No ${i+1} - Kursi Bebas - Sekarang bisa ON Mic / Cam + Tulis Komentar</div>`); simpanOtomatis(); }
+function aksiKunciKursi(){ if(!sayaAdalahHost) return alert("Hanya Host."); var i=kursiDipilih; if(i===0) return alert("Kursi Host tidak bisa dikunci"); kunci[i]=!kunci[i]; if(kunci[i] && saya===i){ kursi[i]=null; camOrang[i]=false; saya=-1; updateTombolCamPesta(); } tutupPopupKursi(); gambarKursi(); simpanOtomatis(); alert(kunci[i] ? "Kursi No "+(i+1)+" dikunci. Tidak bisa diduduki." : "Kursi No "+(i+1)+" dibuka. Bebas lagi."); }
+function aksiTurunKursi(){ var i=kursiDipilih; kursi[i]=null; camOrang[i]=false; micOrang[i]=false; if(saya===i) saya=-1; tutupPopupKursi(); gambarKursi(); updateTombolCamPesta(); updateLabelStatus(); tambahKomenHTML(`<div class="pesan">Pengunjung turun ke bawah - Jadi Pengunjung lagi</div>`); simpanOtomatis(); }
+function aksiProfilKursi(){ var i=kursiDipilih; var nama=kursi[i]||roomAktif.host; tutupPopupKursi(); if(nama && nama.startsWith("Pengunjung")) return alert("Ini "+nama+"."); bukaProfilHost(nama); }
+function updateLiveHago(){ var live=document.getElementById("liveSama"); var v=document.getElementById("videoGuru"); var isLiveNow = micNyala || camNyala; live.className = isLiveNow ? "liveSama live" : "liveSama tidak-live"; if(camNyala && streamGuru){ v.style.display="block"; document.getElementById("tengahTidakLive").style.display="none"; document.getElementById("spacerLive").style.display="block"; document.getElementById("kotakAturan").style.display="none"; document.getElementById("kotakSambut").style.display="none"; document.getElementById("kotakInfo").style.display="flex"; } else { v.style.display="none"; document.getElementById("tengahTidakLive").style.display="flex"; document.getElementById("spacerLive").style.display="none"; document.getElementById("kotakAturan").style.display="block"; document.getElementById("kotakSambut").style.display="flex"; document.getElementById("kotakInfo").style.display="none"; } var bMic=document.getElementById("btnMicHago"); bMic.className = micNyala ? "tombolBawah on" : "tombolBawah off"; bMic.innerHTML = (micNyala ? "🎤" : "🔇") + `<small>${micNyala?"Mic ON":"Mic OFF"}</small>`; var bCam=document.getElementById("btnCamHago"); bCam.className = camNyala ? "tombolBawah on" : "tombolBawah off"; bCam.innerHTML = `📷<small>${camNyala?"Cam ON":"Cam OFF"}</small>`; document.getElementById("labelMicBawah").innerText=micNyala?"Mic ON":"Mic OFF"; document.getElementById("labelCamBawah").innerText=camNyala?"Cam ON":"Cam OFF"; updateTombolCamPesta(); updateLabelStatus(); }
+function setTandaSuara(bicara, level, paksaDiam){
+  sedangBicara = paksaDiam ? false : bicara;
+  var pill=document.getElementById("pillSuara");
+  if(pill) pill.innerText = !micNyala ? "🔇 Diam - Mic OFF" : (sedangBicara ? "🎤 Ada Suara" : "🔇 Diam");
+  var ind=document.getElementById("indikatorSuaraBesar");
+  if(ind){ ind.className="indikatorSuara "+(sedangBicara&&micNyala?"bicara":"diam"); }
+  var bar=document.getElementById("barSuaraBesar");
+  if(bar){ bar.className="barSuara "+(sedangBicara&&micNyala?"hidup":"diam"); }
+  var teks=document.getElementById("teksSuaraBesar");
+  if(teks) teks.innerText = !micNyala ? "🔇 Diam - Mic OFF" : (sedangBicara ? "🎤 Ada Suara - Sedang Bicara" : "🔇 Diam");
+  if(roomAktif && roomAktif.type==="Live"){
+    var avB=document.getElementById("avatarBesar");
+    if(avB) avB.classList.toggle("bicara", !!(sedangBicara&&micNyala));
+    var avK=document.getElementById("avatarKecil");
+    if(avK) avK.classList.toggle("bicara", !!(sedangBicara&&micNyala));
+    return;
+  }
+  var kursiSayaAktif = sayaAdalahHost ? 0 : saya;
+  var box=document.getElementById("kursiBox");
+  if(box){
+    var kotaks=box.querySelectorAll(".kotakVideo");
+    kotaks.forEach(function(el, idx){
+      var harusBicara = (idx===kursiSayaAktif && sedangBicara && micNyala);
+      el.classList.toggle("bicara", harusBicara);
+    });
+  }
+}
+function mulaiDeteksiSuara(){ if(!streamGuru) return; try{ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==="suspended") audioCtx.resume(); var src=audioCtx.createMediaStreamSource(streamGuru); analyser=audioCtx.createAnalyser(); analyser.fftSize=512; analyser.smoothingTimeConstant=0.6; src.connect(analyser); dataSuara=new Uint8Array(analyser.frequencyBinCount); if(intervalSuara) clearInterval(intervalSuara); intervalSuara=setInterval(function(){ if(!micNyala || !analyser){ setTandaSuara(false,0); return; } analyser.getByteFrequencyData(dataSuara); var total=0; for(var i=0;i<dataSuara.length;i++) total+=dataSuara[i]; var rata=total/dataSuara.length; var bicara = rata > 18; setTandaSuara(bicara, rata); },250); }catch(e){} }
+function stopDeteksiSuara(){ if(intervalSuara) clearInterval(intervalSuara); intervalSuara=null; setTandaSuara(false,0,true); }
+async function mintaMicSaja(){
+  try{
+    if(streamGuru && streamGuru.getAudioTracks().length>0) return true;
+    var s = await navigator.mediaDevices.getUserMedia({audio:true, video:false});
+    if(streamGuru){ s.getAudioTracks().forEach(t=>streamGuru.addTrack(t)); } else { streamGuru = s; }
+    return true;
+  }catch(e){ alert("Pencet 'Allow while visiting the site' untuk Mic 1x saja, Pak."); return false; }
+}
+async function mintaCamSaja(){
+  try{
+    if(streamGuru && streamGuru.getVideoTracks().length>0) return true;
+    var s = await navigator.mediaDevices.getUserMedia({video:true, audio:false});
+    if(streamGuru){ s.getVideoTracks().forEach(t=>streamGuru.addTrack(t)); } else { streamGuru = s; }
+    var v=document.getElementById("videoGuru"); if(v){ v.srcObject=streamGuru; v.play().catch(()=>{}); }
+    return true;
+  }catch(e){ alert("Pencet 'Allow while visiting the site' untuk Kamera 1x saja, Pak."); return false; }
+}
+async function gantiKamera(){
+  if(!camNyala){ alert("Nyalakan Cam dulu, baru pencet 🔄."); return; }
+  try{
+    var semua = await navigator.mediaDevices.enumerateDevices();
+    var kameraList = semua.filter(d=>d.kind==="videoinput");
+    if(kameraList.length < 2){
+      alert("Laptop ini cuma ada 1 kamera, Pak. Jadi tidak bisa bolak-balik. Tetap pakai kamera ini saja.");
+      return;
+    }
+    kameraDepan = !kameraDepan;
+    var pilih = kameraDepan ? kameraList[0] : kameraList[kameraList.length-1];
+    var baru = await navigator.mediaDevices.getUserMedia({video:{deviceId:{exact:pilih.deviceId}}, audio:false});
+    var trackBaru = baru.getVideoTracks()[0];
+    if(streamGuru){
+      var lama = streamGuru.getVideoTracks()[0];
+      if(lama){ streamGuru.removeTrack(lama); lama.stop(); }
+      streamGuru.addTrack(trackBaru);
+    } else { streamGuru = baru; }
+    var v = document.getElementById("videoGuru");
+    if(v){ v.srcObject = streamGuru; v.play().catch(()=>{}); }
+    mulaiDeteksiSuara();
+    pasangVideoKotak();
+    updateLabelStatus();
+  }catch(e){
+    kameraDepan = !kameraDepan;
+    alert("Tidak bisa ganti kamera. Tetap pakai kamera ini.");
+  }
+}
+async function toggleMicLive(){ if(!roomAktif) return; if(roomAktif.type==="Live" && !sayaAdalahHost) return alert("Di Live, Mic Guru saja. Kamu Siswa Pendengar, tulis komentar saja."); var a=document.getElementById("audioMonitor"); if(!micNyala){ var ok=await mintaMicSaja(); if(!ok) return; streamGuru.getAudioTracks().forEach(t=>t.enabled=true); micNyala=true; mulaiDeteksiSuara(); if(a){ a.srcObject=streamGuru; a.muted=false; a.volume=1; a.play().catch(()=>{}); } } else { if(streamGuru) streamGuru.getAudioTracks().forEach(t=>t.enabled=false); micNyala=false; stopDeteksiSuara(); if(a) a.srcObject=null; } updateLiveHago(); }
+async function toggleCamLive(){ if(!roomAktif) return; if(roomAktif.type==="Live" && !sayaAdalahHost) return alert("Di Live, Cam Guru saja. Kamu Siswa Pendengar, tulis komentar saja."); if(!camNyala){ var ok=await mintaCamSaja(); if(!ok) return; streamGuru.getVideoTracks().forEach(t=>t.enabled=true); camNyala=true; } else { if(streamGuru) streamGuru.getVideoTracks().forEach(t=>t.enabled=false); camNyala=false; } updateLiveHago(); gambarKursi(); updateTombolCamPesta(); }
+async function toggleMicPesta(){ if(!roomAktif) return; if(roomAktif.type==="Live") return toggleMicLive(); var kursiSaya=sayaAdalahHost?0:saya; if(kursiSaya<0) return alert("Klik kursi kosong dulu untuk duduk, baru bisa ON Mic."); var a=document.getElementById("audioMonitor"); if(micOrang[kursiSaya]===false && !micNyala){ var ok=await mintaMicSaja(); if(!ok) return; if(streamGuru) streamGuru.getAudioTracks().forEach(t=>t.enabled=true); micOrang[kursiSaya]=true; micNyala=true; mulaiDeteksiSuara(); if(a){ a.srcObject=streamGuru; a.muted=false; a.volume=1; a.play().catch(()=>{}); } } else if(micNyala){ if(streamGuru) streamGuru.getAudioTracks().forEach(t=>t.enabled=false); micOrang[kursiSaya]=false; micNyala=false; stopDeteksiSuara(); if(a) a.srcObject=null; } else { micOrang[kursiSaya]=true; micNyala=true; } updateLiveHago(); if(roomAktif) tambahKomenHTML(`<div class="pesan">Mic ${micNyala?"ON":"OFF"}</div>`); simpanOtomatis(); }
+async function toggleCamPesta(){ if(!roomAktif) return; if(roomAktif.type==="Live") return toggleCamLive(); var kursiSaya=sayaAdalahHost?0:saya; if(kursiSaya<0) return alert("Klik kursi kosong dulu untuk duduk, baru bisa ON Kamera."); if(camOrang[kursiSaya]===false){ var ok=await mintaCamSaja(); if(!ok) return; if(streamGuru) streamGuru.getVideoTracks().forEach(t=>t.enabled=true); camOrang[kursiSaya]=true; camNyala=true; tambahKomenHTML(`<div class="pesan">📷 Kamera ON - Wajah langsung muncul di kotaknya</div>`); } else { if(streamGuru) streamGuru.getVideoTracks().forEach(t=>t.enabled=false); camOrang[kursiSaya]=false; if(kursiSaya===0) camNyala=false; tambahKomenHTML(`<div class="pesan">📷 Kamera OFF</div>`); } updateLiveHago(); gambarKursi(); updateTombolCamPesta(); simpanOtomatis(); }
+function matikanKameraGuru(){ var a=document.getElementById("audioMonitor"); if(a) a.srcObject=null; if(streamGuru) streamGuru.getTracks().forEach(t=>t.stop()); streamGuru=null; camNyala=false; micNyala=false; var v=document.getElementById("videoGuru"); if(v){ v.srcObject=null; v.style.display="none"; } stopDeteksiSuara(); }
+function kirimKomenLive(){ var inp=document.getElementById("inputKomenLive"); var v=inp.value.trim(); if(!v) return; document.getElementById("listKomenLive").innerHTML+=`<p>${sayaAdalahHost?"Host":"Pengunjung"}: ${v}</p>`; inp.value=""; var el=document.getElementById("listKomenLive"); if(el) el.scrollTop=el.scrollHeight; simpanOtomatis(); }
+function kirimKomen(){ var inp=document.getElementById("inputKomen"); var v=inp.value.trim(); if(!v) return; tambahKomenHTML(`<div class="pesan">${sayaAdalahHost?"Host":"Pengunjung"}: ${v}</div>`); inp.value=""; inp.focus(); }
+function tambahKursi(){ if(jumlahKursi>=30) return alert("Maksimal 30"); jumlahKursi++; kursi.push(null); kunci.push(false); camOrang[jumlahKursi-1]=false; micOrang[jumlahKursi-1]=false; document.getElementById("infoKursiPopup").innerText=jumlahKursi; gambarKursi(); simpanOtomatis(); }
+function kurangiKursi(){ if(jumlahKursi<=2) return alert("Minimal 2"); if(kursi[jumlahKursi-1]) return alert("Kursi terakhir ada orangnya"); jumlahKursi--; kursi.pop(); kunci.pop(); if(saya>=jumlahKursi) saya=-1; document.getElementById("infoKursiPopup").innerText=jumlahKursi; gambarKursi(); simpanOtomatis(); }
+gambarHostBar();
+filterBeranda("Popular");
+updateBarUndangan();
+window.addEventListener("resize", function(){ if(roomAktif) gambarKursi(); });
+setInterval(simpanOtomatis, 5000);
+window.addEventListener("beforeunload", simpanOtomatis);
+var _simpanLama=muatSimpanan();
+if(_simpanLama){ if(_simpanLama.undangan) daftarUndangan=_simpanLama.undangan; updateBarUndangan(); filterBeranda(modeSaatIni); var _bar=document.getElementById("barSimpan"); if(_bar) _bar.innerText="✅ DIPULIHKAN DARI SIMPANAN TERAKHIR - "+(_simpanLama.waktu||""); }
+</script>
+</body>
+</html>
