@@ -284,7 +284,6 @@ body{margin:0;background:#eee;padding-bottom:70px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-// PERBAIKAN SUARA - Tombol buka suara, biar browser HP tidak blokir audio
 function bukaSuara(){
   try{
     var a=document.createElement('audio'); a.play().catch(function(){});
@@ -347,7 +346,6 @@ function pasangListenerFB(){
       if(d.komen && document.getElementById("listKomen")){
         if(document.getElementById("listKomen").innerHTML!==d.komen) document.getElementById("listKomen").innerHTML=d.komen;
       }
-      // PERBAIKAN: Jangan gambar ulang tiap komentar, cuma kalau ada orang baru - biar suara tidak putus
       var adaBaru2=false;
       for(var ii=0;ii<kursi.length;ii++){ if(kursi[ii] && !kursiLama[ii]) adaBaru2=true; }
       if(roomAktif && roomAktif.type!=="Live" && adaBaru2) gambarKursi();
@@ -402,7 +400,7 @@ function bangunRooms(){
   });
   ANGGOTA.filter(a=>a.peran==="Siswa").forEach((n,idx)=>{ roomsObrolan.push({judul:"Room "+n.nama, host:n.nama, kelas:n.kelas, peran:"Siswa", type:"Obrolan", privat:false, pemilik:n.nama, orang:(idx*2)%6, judulAwal:"Room "+n.nama}); });
 }
-bangunRooms();
+  bangunRooms();
 var rooms=[...roomsLive, ...roomsObrolan];
 function refreshRooms(){ bangunRooms(); rooms=[...roomsLive, ...roomsObrolan]; filterBeranda(modeSaatIni); gambarSemuaHost(); }
 var jumlahKursi=8, kursi=[], kunci=[], saya=-1, roomAktif=null, micNyala=true, camNyala=false, modeSaatIni="Popular", streamGuru=null, penontonLive=0, detik=0, timerJalan=null, kursiDipilih=-1;
@@ -503,7 +501,6 @@ async function mulaiPanggilan(keKursi){
 }
 async function sambungkanSemuaTanpaAlert(){ return autoSambungHago(); }
 async function sambungkanSemua(){ return autoSambungHago(); }
-// PERBAIKAN SUARA - dengarSinyalBaru: tunggu mic siap, hapus sinyal setelah 3 detik
 function dengarSinyalBaru(){
   if(!dbFB || !roomAktif) return;
   if(unsubSinyal){ try{ unsubSinyal(); }catch(e){} unsubSinyal=null; }
@@ -932,20 +929,11 @@ async function mintaMicCamAwal(){
 async function mintaMicSaja(){ return mintaMicCamAwal(); }
 async function mintaCamSaja(){ return mintaMicCamAwal(); }
 async function gantiKamera(){
-  if(!camNyala){ alert("Nyalakan Cam dulu,Lanjutan dari yang terpotong tadi, Pian - ini sambungannya, dari `gantiKamera()` sampai penutup `</html>`. Sambungkan langsung di bawah kode sebelumnya, jangan diulang dari atas:
-
-```html
-<script>
-// --- LANJUTAN ---
-async function gantiKamera(){
   if(!camNyala){ alert("Nyalakan Cam dulu, baru pencet 🔄."); return; }
   try{
     var semua = await navigator.mediaDevices.enumerateDevices();
     var kameraList = semua.filter(d=>d.kind==="videoinput");
-    if(kameraList.length < 2){
-      alert("Laptop ini cuma ada 1 kamera, Pak. Jadi tidak bisa bolak-balik. Tetap pakai kamera ini saja.");
-      return;
-    }
+    if(kameraList.length < 2){ alert("Laptop ini cuma ada 1 kamera, Pak. Jadi tidak bisa bolak-balik. Tetap pakai kamera ini saja."); return; }
     kameraDepan = !kameraDepan;
     var pilih = kameraDepan ? kameraList[0] : kameraList[kameraList.length-1];
     var baru = await navigator.mediaDevices.getUserMedia({video:{deviceId:{exact:pilih.deviceId}}, audio:false});
