@@ -145,6 +145,7 @@ body{margin:0;background:#eee;padding-bottom:70px}
 </head>
 <body>
 <div class="barSimpan" id="barSimpan">✅ TERSIMPAN OTOMATIS - Aman kalau listrik padam</div>
+<button id="btnBukaSuara" onclick="bukaSuara()" style="width:100%;max-width:430px;margin:6px auto;display:block;background:#FF4757;color:#fff;border:none;padding:14px;font-weight:bold;font-size:16px;border-radius:12px;cursor:pointer">🔊 KLIK DISINI BIAR SUARA KEDENGARAN - 1x saja</button>
 <div id="beranda">
   <div class="top"><span id="tabIkuti" onclick="filterBeranda('semua')">Ikuti</span><span id="tabPopular" class="on" onclick="filterBeranda('Popular')">Popular</span><span id="tabLive" onclick="filterBeranda('Live')">Live</span><span id="tabPesta" onclick="filterBeranda('Pesta')">Pesta</span><span class="kanan"><span onclick="cariRoom()">🔍</span><span onclick="buatRoomBaru()">🏠+</span></span></div>
   <div id="barUndangan" class="barUndangan" onclick="masukDariUndangan(event)"><span>✋</span><b id="teksUndangan">Kamu Diundang</b><span>›</span><span class="tutup" onclick="tutupBarUndangan(event)">✕</span></div>
@@ -283,6 +284,15 @@ body{margin:0;background:#eee;padding-bottom:70px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
+// PERBAIKAN SUARA - Tombol buka suara, biar browser HP tidak blokir audio
+function bukaSuara(){
+  try{
+    var a=document.createElement('audio'); a.play().catch(function(){});
+    if(window.AudioContext){ var ac=new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==="suspended") ac.resume(); }
+  }catch(e){}
+  var b=document.getElementById('btnBukaSuara'); if(b) b.style.display='none';
+  if(typeof mintaMicCamAwal==='function'){ mintaMicCamAwal().then(function(){ if(typeof autoSambungHago==='function') autoSambungHago(); }); }
+}
 var firebaseConfig = {
   apiKey: "AIzaSyCSMvh7xlAKMQbWf-YbNjMVyTAnHOUMkM0",
   authDomain: "sdn-kayakah-3.firebaseapp.com",
@@ -337,11 +347,14 @@ function pasangListenerFB(){
       if(d.komen && document.getElementById("listKomen")){
         if(document.getElementById("listKomen").innerHTML!==d.komen) document.getElementById("listKomen").innerHTML=d.komen;
       }
-      if(roomAktif && roomAktif.type!=="Live") gambarKursi();
+      // PERBAIKAN: Jangan gambar ulang tiap komentar, cuma kalau ada orang baru - biar suara tidak putus
+      var adaBaru2=false;
+      for(var ii=0;ii<kursi.length;ii++){ if(kursi[ii] && !kursiLama[ii]) adaBaru2=true; }
+      if(roomAktif && roomAktif.type!=="Live" && adaBaru2) gambarKursi();
       sedangDariFB=false;
       baruMasukRoom=false;
       var adaBaru=false;
-      for(var ii=0;ii<kursi.length;ii++){ if(kursi[ii] && !kursiLama[ii]) adaBaru=true; }
+      for(var ii2=0;ii2<kursi.length;ii2++){ if(kursi[ii2] && !kursiLama[ii2]) adaBaru=true; }
       if(adaBaru){ setTimeout(function(){ if(typeof autoSambungHago==="function") autoSambungHago(); },600); }
     });
   });
@@ -422,7 +435,7 @@ function buatPC(noKursi){
     var s = event.streams[0];
     remoteStream[noKursi]=s;
     var hasVideo = false;
-    try{ hasVideo = s.getVideoTracks().length>0; }catch(e){}
+    try{ hasVideo = s.getVideoTracks().length>0 && s.getVideoTracks()[0].enabled; }catch(e){}
     var idAudio = "audioTeman" + noKursi;
     var el = document.getElementById(idAudio);
     if(!el){ el = document.createElement("audio"); el.id = idAudio; el.autoplay = true; el.playsInline = true; el.volume=1; document.body.appendChild(el); }
@@ -477,7 +490,7 @@ async function autoSambungHago(){
     }
   }
 }
-  async function mulaiPanggilan(keKursi){
+async function mulaiPanggilan(keKursi){
   if(keKursi === kursiSayaSekarang()) return;
   if(!streamGuru){ var ok = await mintaMicCamAwal(); if(!ok) return; }
   var pc = buatPC(keKursi);
@@ -488,9 +501,10 @@ async function autoSambungHago(){
     kirimSinyal(keKursi, "offer", JSON.stringify(offer));
   }catch(e){}
 }
-  async function sambungkanSemuaTanpaAlert(){ return autoSambungHago(); }
+async function sambungkanSemuaTanpaAlert(){ return autoSambungHago(); }
 async function sambungkanSemua(){ return autoSambungHago(); }
-function dengarSinyal(){
+// PERBAIKAN SUARA - dengarSinyalBaru: tunggu mic siap, hapus sinyal setelah 3 detik
+function dengarSinyalBaru(){
   if(!dbFB || !roomAktif) return;
   if(unsubSinyal){ try{ unsubSinyal(); }catch(e){} unsubSinyal=null; }
   var roomSaya = namaRoomFB();
@@ -498,7 +512,7 @@ function dengarSinyal(){
     for(var doc of snap.docs){
       var d = doc.data();
       if(!d) continue;
-      if(d.dari === idSaya){ try{ doc.ref.delete(); }catch(e){} continue; }
+      if(d.dari === idSaya) continue;
       if(d.room !== namaRoomFB()) continue;
       var sayaKursi = kursiSayaSekarang();
       if(sayaKursi < 0) continue;
@@ -506,17 +520,11 @@ function dengarSinyal(){
       var kunciSinyal = d.dari + "-" + d.tipe + "-" + d.waktu;
       if(sinyalSudah[kunciSinyal]) continue;
       sinyalSudah[kunciSinyal]=true;
-      try{ doc.ref.delete(); }catch(e){}
-      if(!streamGuru){ mintaMicCamAwal(); }
+      if(!streamGuru){ try{ await mintaMicCamAwal(); }catch(e){} }
       var pc = buatPC(d.dariKursi);
       try{
         if(d.tipe === "offer"){
-          if(!streamGuru){ await mintaMicCamAwal(); }
-          if(streamGuru){ streamGuru.getTracks().forEach(function(t){ try{ var ada=false; pc.getSenders().forEach(function(s){ if(s.track && s.track.id===t.id) ada=true; }); if(!ada) pc.addTrack(t, streamGuru); }catch(e){} }); }
-          if(pc.signalingState==="have-local-offer"){
-            if(d.dariKursi > sayaKursi){ continue; }
-            try{ await pc.setRemoteDescription({type:"rollback"}); }catch(e){}
-          }
+          if(pc.signalingState==="have-local-offer" && d.dariKursi > sayaKursi){ continue; }
           await pc.setRemoteDescription(JSON.parse(d.isi));
           var answer = await pc.createAnswer();
           await pc.setLocalDescription(answer);
@@ -529,10 +537,12 @@ function dengarSinyal(){
           else { if(!antreIce[d.dariKursi]) antreIce[d.dariKursi]=[]; antreIce[d.dariKursi].push(d.isi); }
         }
       }catch(e){}
+      setTimeout(function(){ try{ doc.ref.delete(); }catch(e){} }, 3000);
     }
   });
 }
-  var warnaFoto=["#FF4757","#FFA502","#2ED573","#1E90FF","#7C3AED","#FF00AA","#00CEC9"];
+function dengarSinyal(){ return dengarSinyalBaru(); }
+var warnaFoto=["#FF4757","#FFA502","#2ED573","#1E90FF","#7C3AED","#FF00AA","#00CEC9"];
 var daftarUndangan=[]; var undanganAktif=null; var nomorPengunjung=0;
 function cariAnggota(nama){ return ANGGOTA.find(a=>a.nama===nama); }
 function sandiPemilik(nama){ var a=cariAnggota(nama); return a?a.sandi:""; }
@@ -786,7 +796,7 @@ function masukRoom(i){
   }
   penontonLive=0;
   document.getElementById("beranda").style.display="none"; document.getElementById("room").style.display="block"; document.getElementById("judulRoom").innerText=judulRapi(roomAktif.judul); document.getElementById("labelMode").innerText=isLive?"LIVE":"PESTA"; document.getElementById("labelPopularPesta").innerText = (modeSaatIni==="Popular" && !isLive) ? "🔥 0" : ""; document.getElementById("labelPrivasiRoom").innerText = roomAktif.privat ? "🔒 Terkunci" : "🌍 Terbuka"; document.getElementById("areaLive").style.display=isLive?"block":"none"; document.getElementById("areaPesta").style.display=isLive?"none":"block"; document.getElementById("pestaBawah").style.display=isLive?"none":"block"; document.getElementById("namaGuruFull").innerText=roomAktif.host; document.getElementById("namaSambutan").innerText=roomAktif.host; var aHost=cariAnggota(roomAktif.host); document.getElementById("avatarKecil").innerHTML=fotoHTML(aHost); document.getElementById("avatarHago").innerHTML=fotoHTML(aHost); document.getElementById("fotoKecil2").innerHTML=fotoHTML(aHost); document.getElementById("listKomenLive").innerHTML=""; document.getElementById("listKomen").innerHTML="<div class='pesan'>Selamat datang di "+roomAktif.judul+" - Room "+(roomAktif.privat?"Terkunci - Kamu sudah pakai sandi":"Terbuka")+(isLive ? " - Live, Mic Guru saja." : " - Seperti Hago, langsung duduk, Mic ON, langsung ngomong.")+"</div>";
-  micNyala = isLive ? false : true; camNyala=false; detik=0; setTandaSuara(false,0, isLive); updateTombolCamPesta(); if(timerJalan) clearInterval(timerJalan); timerJalan=setInterval(()=>{ detik++; var m=Math.floor(detik/60), s=detik%60; document.getElementById("timerLive").innerText=(m<10?"0"+m:m)+":"+(s<10?"0"+s:s); },1000); updatePanelPermintaan(); updateLiveHago(); gambarKursi(); updateTombolHost(); updateLabelStatus(); dengarSinyal(); setTimeout(function(){ baruMasukRoom=false; },2000);
+  micNyala = isLive ? false : true; camNyala=false; detik=0; setTandaSuara(false,0, isLive); updateTombolCamPesta(); if(timerJalan) clearInterval(timerJalan); timerJalan=setInterval(()=>{ detik++; var m=Math.floor(detik/60), s=detik%60; document.getElementById("timerLive").innerText=(m<10?"0"+m:m)+":"+(s<10?"0"+s:s); },1000); updatePanelPermintaan(); updateLiveHago(); gambarKursi(); updateTombolHost(); updateLabelStatus(); dengarSinyalBaru(); setTimeout(function(){ baruMasukRoom=false; },2000);
   if(!isLive){
     setTimeout(function(){ mintaMicCamAwal().then(function(ok){ if(ok){ if(streamGuru) streamGuru.getAudioTracks().forEach(function(t){ t.enabled=true; }); micNyala=true; mulaiDeteksiSuara(); sinkronTrackKeSemuaPC(); if(kursiSayaSekarang()>=0) autoSambungHago(); } }); },300);
     setTimeout(function(){ if(kursiSayaSekarang()>=0) autoSambungHago(); },1500);
@@ -921,6 +931,12 @@ async function mintaMicCamAwal(){
 }
 async function mintaMicSaja(){ return mintaMicCamAwal(); }
 async function mintaCamSaja(){ return mintaMicCamAwal(); }
+async function gantiKamera(){
+  if(!camNyala){ alert("Nyalakan Cam dulu,Lanjutan dari yang terpotong tadi, Pian - ini sambungannya, dari `gantiKamera()` sampai penutup `</html>`. Sambungkan langsung di bawah kode sebelumnya, jangan diulang dari atas:
+
+```html
+<script>
+// --- LANJUTAN ---
 async function gantiKamera(){
   if(!camNyala){ alert("Nyalakan Cam dulu, baru pencet 🔄."); return; }
   try{
