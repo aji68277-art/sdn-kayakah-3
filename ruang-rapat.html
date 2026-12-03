@@ -279,8 +279,57 @@ body{margin:0;background:#eee;padding-bottom:70px}
   <div id="isiDaftarSandi"></div>
   <button onclick="tutupDaftarSandi()" style="background:#eee">Tutup</button>
 </div></div>
+
+<!-- ===== HANYA TAMBAHAN FIREBASE - YANG LAIN TIDAK DIRUBAH ===== -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-function simpanOtomatis(){ try{ var data={jumlahKursi:jumlahKursi,kursi:kursi,kunci:kunci,saya:saya,modeNaik:modeNaik,bolehOffMicSendiri:bolehOffMicSendiri,micOrang:micOrang,camOrang:camOrang,roomAktif:roomAktif?roomAktif.judul:null,sayaAdalahHost:sayaAdalahHost,anggota:ANGGOTA,komen:document.getElementById("listKomen")?document.getElementById("listKomen").innerHTML:"",undangan:daftarUndangan,waktu:new Date().toLocaleString("id-ID")}; localStorage.setItem("SDN_KAYAKAH_TERSIMPAN", JSON.stringify(data)); var bar=document.getElementById("barSimpan"); if(bar) bar.innerText="✅ TERSIMPAN OTOMATIS - "+data.waktu+" - Aman kalau listrik padam"; }catch(e){} }
+// GANTI 7 BARIS DI BAWAH INI DENGAN PUNYA BAPAK DARI console.firebase.google.com
+const firebaseConfig = {
+  apiKey: "AIzaSyD-CONTOH-SDN-KAYAKAH",
+  authDomain: "sdn-kayakah.firebaseapp.com",
+  databaseURL: "https://sdn-kayakah-default-rtdb.firebaseio.com",
+  projectId: "sdn-kayakah",
+  storageBucket: "sdn-kayakah.appspot.com",
+  messagingSenderId: "1234567890",
+  appId: "1:1234567890:web:contoh"
+};
+try{ firebase.initializeApp(firebaseConfig); }catch(e){}
+var dbFB = null; try{ dbFB = firebase.database(); }catch(e){}
+var sedangDariFB = false;
+function kirimKeFB(){
+  if(!dbFB || !roomAktif) return;
+  if(sedangDariFB) return;
+  try{
+    dbFB.ref("sdn-kayakah/room-wahyu-aji").set({
+      kursi: kursi, kunci: kunci, jumlahKursi: jumlahKursi,
+      komen: document.getElementById("listKomen") ? document.getElementById("listKomen").innerHTML : "",
+      undangan: daftarUndangan, waktu: new Date().toLocaleString("id-ID")
+    });
+  }catch(e){}
+}
+function pasangListenerFB(){
+  if(!dbFB) return;
+  dbFB.ref("sdn-kayakah/room-wahyu-aji").on("value", function(snap){
+    var d = snap.val(); if(!d || !roomAktif) return;
+    sedangDariFB = true;
+    if(d.kursi) kursi = d.kursi;
+    if(d.kunci) kunci = d.kunci;
+    if(d.jumlahKursi) jumlahKursi = d.jumlahKursi;
+    if(d.undangan) { daftarUndangan = d.undangan; updateBarUndangan(); }
+    if(d.komen && document.getElementById("listKomen")){
+      if(document.getElementById("listKomen").innerHTML !== d.komen) document.getElementById("listKomen").innerHTML = d.komen;
+    }
+    if(roomAktif.type !== "Live") gambarKursi();
+    sedangDariFB = false;
+  });
+}
+pasangListenerFB();
+</script>
+<!-- ===== SELESAI TAMBAHAN FIREBASE ===== -->
+
+<script>
+function simpanOtomatis(){ try{ var data={jumlahKursi:jumlahKursi,kursi:kursi,kunci:kunci,saya:saya,modeNaik:modeNaik,bolehOffMicSendiri:bolehOffMicSendiri,micOrang:micOrang,camOrang:camOrang,roomAktif:roomAktif?roomAktif.judul:null,sayaAdalahHost:sayaAdalahHost,anggota:ANGGOTA,komen:document.getElementById("listKomen")?document.getElementById("listKomen").innerHTML:"",undangan:daftarUndangan,waktu:new Date().toLocaleString("id-ID")}; localStorage.setItem("SDN_KAYAKAH_TERSIMPAN", JSON.stringify(data)); var bar=document.getElementById("barSimpan"); if(bar) bar.innerText="✅ TERSIMPAN OTOMATIS - "+data.waktu+" - Aman kalau listrik padam"; kirimKeFB(); }catch(e){} }
 function simpanManual(){ simpanOtomatis(); alert("✅ Sudah disimpan, Pak."); }
 function hapusSimpanan(){ if(confirm("Hapus semua simpanan?")){ localStorage.removeItem("SDN_KAYAKAH_TERSIMPAN"); alert("Simpanan dihapus."); } }
 function muatSimpanan(){ try{ var raw=localStorage.getItem("SDN_KAYAKAH_TERSIMPAN"); if(!raw) return false; return JSON.parse(raw); }catch(e){ return false; } }
