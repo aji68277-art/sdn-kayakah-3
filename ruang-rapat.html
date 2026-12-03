@@ -284,7 +284,6 @@ body{margin:0;background:#eee;padding-bottom:70px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-// GANTI 7 BARIS DI BAWAH INI DENGAN PUNYA BAPAK DARI console.firebase.google.com
 const firebaseConfig = {
   apiKey: "AIzaSyD-CONTOH-SDN-KAYAKAH",
   authDomain: "sdn-kayakah.firebaseapp.com",
@@ -348,7 +347,9 @@ var GURU_DATA=[
 {nama:"Pathul Jannah, S.Pd.I", kelas:"Kelas 3", peran:"Guru", materi:"PAI Kelas 3", sandi:"pathul-guru"},
 {nama:"Norsalim, S.Pd", kelas:"Kelas 4", peran:"Guru", materi:"Tematik Kelas 4", sandi:"norsalim-guru"},
 {nama:"Syahruni, S.Pd.SD", kelas:"Kelas 5", peran:"Guru", materi:"Tematik Kelas 5", sandi:"syahruni-guru"},
-{nama:"Samsul Bahri, S.Pd", kelas:"Kelas 6", peran:"Guru", materi:"Tematik Kelas 6", sandi:"samsul-guru"}
+{nama:"Samsul Bahri, S.Pd", kelas:"Kelas 6", peran:"Guru", materi:"Tematik Kelas 6", sandi:"samsul-guru"},
+{nama:"Ruang Rapat 1", kelas:"Ruang Rapat", peran:"Guru", materi:"Rapat", sandi:"rapat1"},
+{nama:"Ruang Rapat 2", kelas:"Ruang Rapat", peran:"Guru", materi:"Rapat", sandi:"rapat2"}
 ];
 var ANGGOTA=[];
 GURU_DATA.forEach(g=>{ ANGGOTA.push({nama:g.nama, kelas:g.kelas, peran:g.peran, sandi:g.sandi, jmlRoom:2, foto:"👨‍🏫"}); });
