@@ -282,7 +282,6 @@ body{margin:0;background:#eee;padding-bottom:70px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-// === FIREBASE SAMA PERSIS DENGAN INDEX - SDN KAYAKAH 3 ===
 var firebaseConfig = {
   apiKey: "AIzaSyCSMvh7xlAKMQbWf-YbNjMVyTAnHOUMkM0",
   authDomain: "sdn-kayakah-3.firebaseapp.com",
@@ -387,6 +386,29 @@ var jumlahKursi=8, kursi=[], kunci=[], saya=-1, roomAktif=null, micNyala=false, 
 var modeNaik='langsung'; var bolehOffMicSendiri=true; var micOrang={}; var camOrang={}; var daftarPermintaan=[];
 var sayaAdalahHost=false; var sayaKepsek=false; var kameraDepan=true;
 var audioCtx=null, analyser=null, dataSuara=null, intervalSuara=null, sedangBicara=false;
+// === LANGKAH 2 - BIKIN SAMBUNGAN (PeerConnection) ===
+var pcTeman = {};
+function buatPC(noKursi){
+  if(pcTeman[noKursi]) return pcTeman[noKursi];
+  var pc = new RTCPeerConnection({ iceServers:[{urls:"stun:stun.l.google.com:19302"}] });
+  pcTeman[noKursi] = pc;
+  if(streamGuru){ streamGuru.getTracks().forEach(track => { pc.addTrack(track, streamGuru); }); }
+  pc.ontrack = (event) => {
+    var idAudio = "audioTeman" + noKursi;
+    var el = document.getElementById(idAudio);
+    if(!el){ el = document.createElement("audio"); el.id = idAudio; el.autoplay = true; el.playsInline = true; document.body.appendChild(el); }
+    el.srcObject = event.streams[0];
+    el.play().catch(()=>{});
+    var v = document.getElementById("videoKotak" + noKursi);
+    if(v && event.streams[0].getVideoTracks().length > 0){ v.srcObject = event.streams[0]; v.play().catch(()=>{}); }
+  };
+  return pc;
+}
+function tutupPC(noKursi){
+  if(pcTeman[noKursi]){ try{ pcTeman[noKursi].close(); }catch(e){} delete pcTeman[noKursi]; }
+  var el = document.getElementById("audioTeman" + noKursi);
+  if(el) el.remove();
+}
 var warnaFoto=["#FF4757","#FFA502","#2ED573","#1E90FF","#7C3AED","#FF00AA","#00CEC9"];
 var daftarUndangan=[]; var undanganAktif=null; var nomorPengunjung=0;
 function cariAnggota(nama){ return ANGGOTA.find(a=>a.nama===nama); }
