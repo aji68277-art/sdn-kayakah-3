@@ -280,7 +280,44 @@ function kembaliBeranda(){
   levelSaya=0; levelLawan={};
   document.getElementById("room").style.display="none"; document.getElementById("beranda").style.display="block"; updateBarUndangan(); filterBeranda(modeSaatIni); simpanOtomatis();
 }
-  function terapkanHijau(){
+  // === TIMPA masukRoom LAMA - BIAR TIDAK TEMBAK TERUS TIAP 15 DETIK ===
+function masukRoom(i){
+  var calon=rooms[i];
+  if(calon.privat){ var m=prompt("🔒 Room Terkunci. Masukkan sandi:"); if(m===null) return; if(m.trim()!==sandiPemilik(calon.pemilik)){ alert("Sandi salah."); return; } }
+  bersihkanListener();
+  Object.keys(peers).forEach(k=>{ try{peers[k].close();}catch(e){} });
+  peers={}; peerKursi={}; peerNama={};
+  document.getElementById("remoteAudios").innerHTML="";
+  var nm=prompt("Nama Kamu (biar kelihatan di kursi):", localStorage.getItem("NAMA_SAYA")||"");
+  if(nm && nm.trim()){ namaSaya=nm.trim(); localStorage.setItem("NAMA_SAYA",namaSaya); } else { namaSaya=namaPengunjungBaru(); }
+  roomAktif=calon; jumlahKursi=8; kursi=[]; kunci=[]; micOrang={}; sayaAdalahHost=false; saya=-1;
+  levelSaya=0; levelLawan={};
+  for(var k=0;k<8;k++){ kursi.push(k===0?roomAktif.host:null); kunci.push(false); micOrang[k]=false; }
+  document.getElementById("beranda").style.display="none"; document.getElementById("room").style.display="block";
+  document.getElementById("judulRoom").innerText=judulRapi(roomAktif.judul);
+  document.getElementById("labelMode").innerText=roomAktif.type==="Live"?"LIVE":"PESTA";
+  document.getElementById("labelPrivasiRoom").innerText=roomAktif.privat?"🔒 Terkunci":"🌍 Terbuka";
+  document.getElementById("listKomen").innerHTML="<div class='pesan'>Selamat datang di "+roomAktif.judul+" - 📷 Kamera OFF - Suara Saja - Kursi 8 - Klik kotak kosong untuk duduk.</div>";
+  micNyala=false; micNyala2=false;
+  gambarKursi(); updateTombolHost(); simpanOtomatis();
+  var idRoom=idRoomAktif();
+  db.collection("ruang_rapat").doc(idRoom).collection("anggota").doc(sayaId).set({nama:namaSaya,waktu:Date.now()});
+  if(unsubSinyal) unsubSinyal();
+  unsubSinyal=db.collection("sinyal_suara").doc(idRoom).collection("pesan").where("ke","==",sayaId).onSnapshot(snap=>{ snap.docChanges().forEach(ch=>{ if(ch.type==="added"){ terimaSinyal(ch.doc.data()); ch.doc.ref.delete().catch(()=>{}); } }); });
+  if(unsubAnggota) unsubAnggota();
+  unsubAnggota=db.collection("ruang_rapat").doc(idRoom).collection("anggota").onSnapshot(snap=>{
+    snap.docChanges().forEach(ch=>{
+      if(ch.type!=="added") return;
+      var doc=ch.doc;
+      if(doc.id!==sayaId){ peerNama[doc.id]=doc.data().nama; if(micNyala2) buatPeer(doc.id,true); }
+    });
+  });
+  pasangListenerRoom();
+  db.collection("ruang_rapat").doc(idRoom).get().then(doc=>{
+    if(!doc.exists || !doc.data().kursi){ simpanKursiKeFirebase(); }
+  });
+}
+function terapkanHijau(){
   var list=document.querySelectorAll(".kotakVideo");
   if(!list.length) return;
   var kursiSayaSekarang=sayaAdalahHost?0:saya;
@@ -301,10 +338,9 @@ function aksiTurunKursi(){ var i=kursiDipilih; kursi[i]=null; micOrang[i]=false;
 function aksiProfilKursi(){ var i=kursiDipilih; var nama=kursi[i]||roomAktif.host; tutupPopupKursi(); if(nama.startsWith("Pengunjung")) return alert("Ini "+nama); bukaProfilHost(nama); }
 function kirimKomen(){ var inp=document.getElementById("inputKomen"); var v=inp.value.trim(); if(!v) return; tambahKomenHTML(`<div class="pesan">${sayaAdalahHost?"Host":"Pengunjung"}: ${v}</div>`); inp.value=""; inp.focus(); }
 function kirimSinyal(ke,data){ if(!roomAktif) return; var idRoom=idRoomAktif(); db.collection("sinyal_suara").doc(idRoom).collection("pesan").add({dari:sayaId,ke:ke,...data,waktu:Date.now()}); }
-// === PERBAIKAN SUARA - VERSI BENAR ===
+// === SUARA - PAKAI TURN BIAR TEMBUS WIFI SEKOLAH ===
 var peerNama={};
 var audioCtxGlobal=null;
-var pantauTimer=null;
 function sayaHarusNawar(idLawan){ return sayaId < idLawan; }
 function bukaSemuaAudio(){
   document.querySelectorAll("#remoteAudios audio").forEach(a=>{ a.muted=false; a.volume=1.0; a.play().catch(()=>{}); });
@@ -321,9 +357,8 @@ function pantauBicara(stream, kotakIndex, elAudio, isSaya){
     analyser.fftSize=512;
     src.connect(analyser);
     var data=new Uint8Array(analyser.fftSize);
-    if(pantauTimer) clearInterval(pantauTimer);
     var hitung=0;
-    pantauTimer=setInterval(()=>{
+    setInterval(()=>{
       analyser.getByteTimeDomainData(data);
       var sum=0;
       for(var n=0;n<data.length;n++){ var v=(data[n]-128)/128; sum+=v*v; }
@@ -338,7 +373,7 @@ function pantauBicara(stream, kotakIndex, elAudio, isSaya){
         else tambahKomenHTML(`<div class="pesan">❌ MIC MASIH DIAM - Coba ngomong lebih kencang / cek izin mic di gembok atas</div>`);
       }
     },200);
-  }catch(e){ tambahKomenHTML(`<div class="pesan">❌ Gagal baca mic: ${e.message}</div>`); }
+  }catch(e){}
 }
 function cariKursiDariNama(nama){
   if(!nama) return 1;
@@ -358,7 +393,13 @@ function buatPeer(idLawan, mulai){
     tutupPeerLama(idLawan); pc=null;
   }
   if(!pc){
-    pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]});
+    pc=new RTCPeerConnection({iceServers:[
+      {urls:"stun:stun.l.google.com:19302"},
+      {urls:"stun:stun1.l.google.com:19302"},
+      {urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},
+      {urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"},
+      {urls:"turn:openrelay.metered.ca:443?transport=tcp",username:"openrelayproject",credential:"openrelayproject"}
+    ]});
     peers[idLawan]=pc;
     pc.onicecandidate=e=>{ if(e.candidate) kirimSinyal(idLawan,{tipe:"candidate",candidate:e.candidate}); };
     pc.ontrack=e=>{
@@ -374,10 +415,13 @@ function buatPeer(idLawan, mulai){
       pantauBicara(e.streams[0], idxLawan, el, false);
     };
     pc.onconnectionstatechange=()=>{
-      if(pc.connectionState==="connected") tambahKomenHTML(`<div class="pesan">✅ Tersambung ke ${peerNama[idLawan]||"teman"}</div>`);
-      if(pc.connectionState==="failed" || pc.connectionState==="disconnected"){
+      tambahKomenHTML(`<div class="pesan">🔌 Koneksi ke ${peerNama[idLawan]||"teman"}: ${pc.connectionState}</div>`);
+      if(pc.connectionState==="failed"){
         setTimeout(()=>{ if(peers[idLawan]===pc && micNyala2){ tutupPeerLama(idLawan); buatPeer(idLawan, true); } },2000);
       }
+    };
+    pc.oniceconnectionstatechange=()=>{
+      if(pc.iceConnectionState==="failed") tambahKomenHTML(`<div class="pesan">❌ ICE GAGAL ke ${peerNama[idLawan]||"teman"} - Coba 1 WiFi yang sama dulu</div>`);
     };
   }
   if(localStream){
@@ -424,11 +468,10 @@ async function toggleMicPesta(){
     var idRoom=idRoomAktif();
     var snap=await db.collection("ruang_rapat").doc(idRoom).collection("anggota").get();
     snap.forEach(doc=>{ if(doc.id!==sayaId){ peerNama[doc.id]=doc.data().nama; buatPeer(doc.id,true); } });
-    tambahKomenHTML(`<div class="pesan">🎤 Mic ON - Coba ngomong, lihat kotak jadi hijau</div>`);
+    tambahKomenHTML(`<div class="pesan">🎤 Mic ON - Tunggu tulisan 🔌 Koneksi: connected</div>`);
   } else {
     micNyala2=false; micNyala=false; micOrang[kursiSaya]=false;
     levelSaya=0; levelLawan={};
-    if(pantauTimer) clearInterval(pantauTimer);
     Object.keys(peers).forEach(k=>{ kirimSinyal(k,{tipe:"bye"}); try{peers[k].close();}catch(e){} });
     peers={}; peerKursi={}; peerNama={}; document.getElementById("remoteAudios").innerHTML="";
     document.querySelectorAll(".kotakVideo").forEach(k=>k.classList.remove("bicara"));
