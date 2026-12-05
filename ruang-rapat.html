@@ -66,10 +66,6 @@ body{margin:0;background:#eee;padding-bottom:70px}
 .rowUndang{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #eee}
 .rowUndang b{flex:1;font-size:14px}.rowUndang small{color:#888;font-weight:normal}
 .rowUndang button{width:auto!important;margin:0!important;padding:8px 12px!important;background:#FFA502;border-radius:8px}
-#statusSuara{font-size:12px;text-align:center;padding:6px;background:#222;color:#fff}
-#statusSuara.bicara{background:#2ED573;color:#000;font-weight:bold}
-#btnSuara{width:100%;padding:13px;background:#FF4757;color:#fff;border:none;font-weight:bold;font-size:15px;cursor:pointer}
-#btnSuara.hidup{background:#2ED573;color:#fff}
 @media (min-width:700px){
 .top,.hostBar,.grid,.bawah,.roomTop,.kursiBox,.komentar,.barUndangan{max-width:1100px}
 .grid{grid-template-columns:repeat(4,1fr);gap:12px}
@@ -92,8 +88,6 @@ body{margin:0;background:#eee;padding-bottom:70px}
 </div>
 <div id="room" class="room">
 <div class="roomTop"><span style="font-size:24px;cursor:pointer" onclick="kembaliBeranda()">←</span><div class="judulWrap"><b id="judulRoom">Room</b><small><span id="labelMode">PESTA - 0</span><span id="labelPrivasiRoom">Terbuka</span></small></div><button class="hostBtn" id="btnHost" onclick="klikTombolHost()">Host</button><div style="font-size:22px"><span onclick="bagikanLive()">Bagikan</span> <span onclick="bukaMenu()">Menu</span></div></div>
-<button id="btnSuara" onclick="aktifkanSuara()">SUARA</button>
-<div id="statusSuara">Mic OFF</div>
 <audio id="audioMonitor" autoplay playsinline style="display:none"></audio>
 <div id="areaPesta"><div id="kursiBox" class="kursiBox"></div><div class="komentar"><div id="listKomen"></div></div></div>
 <div class="pestaBawah" id="pestaBawah">
@@ -102,6 +96,7 @@ body{margin:0;background:#eee;padding-bottom:70px}
 <span class="btnBawah" onclick="bukaUndangTeman()">Undang</span>
 <span class="btnBawah" onclick="lihatPermintaan()">Kursi</span>
 <span class="btnBawah" id="btnMicPesta" onclick="toggleMicPesta()">Mic<br><small style="font-size:10px" id="labelMicBawah">Mic OFF</small></span>
+<span class="btnBawah" id="btnSuaraBawah" onclick="aktifkanSuara()">Suara<br><small style="font-size:10px" id="labelSuaraBawah">Dengar OFF</small></span>
 <span class="btnBawah" id="btnAturBawah" onclick="bukaPengaturanHost()" style="display:none">Atur</span>
 </div></div></div>
 <div id="remoteAudios"></div>
@@ -168,6 +163,7 @@ var streamGuru=null, audioCtx=null, analyser=null, dataSuara=null, intervalSuara
 var micDeviceIdPilihan="", daftarMic=[];
 var jumlahPengunjung=0;
 var intervalHadir=null;
+var suaraAktif=false;
   function idRoomAktif(){ return roomAktif ? "room-"+roomAktif.pemilik.toLowerCase().replace(/[^a-z0-9]/g,"-") : null; }
 function cariAnggota(n){ return ANGGOTA.find(function(a){ return a.nama===n; }); }
 function sandiPemilik(n){ var a=cariAnggota(n); return a?a.sandi:""; }
@@ -239,7 +235,11 @@ function kembaliBeranda(){
   }
   petaNama={}; suaraTamu={};
   jumlahPengunjung=0; updateJumlahPengunjung();
-  saya=-1; sayaAdalahHost=false;
+  saya=-1; sayaAdalahHost=false; suaraAktif=false;
+  var lbS=document.getElementById("labelSuaraBawah"); if(lbS) lbS.innerText="Dengar OFF";
+  var btnS=document.getElementById("btnSuaraBawah"); if(btnS) btnS.classList.remove("aktif");
+  var lbM=document.getElementById("labelMicBawah"); if(lbM) lbM.innerText="Mic OFF";
+  var btnM=document.getElementById("btnMicPesta"); if(btnM) btnM.classList.remove("aktif");
   document.getElementById("room").style.display="none";
   document.getElementById("beranda").style.display="block";
   filterBeranda(modeSaatIni); simpanOtomatis();
@@ -253,8 +253,8 @@ function aktifkanSuara(){
   document.querySelectorAll("#remoteAudios audio").forEach(function(a){
     a.muted=false; a.volume=1; a.play().catch(function(){});
   });
-  var b=document.getElementById("btnSuara");
-  if(b){ b.innerText="SUARA"; b.className="hidup"; }
+  var lb=document.getElementById("labelSuaraBawah"); if(lb) lb.innerText="Dengar ON";
+  var btn=document.getElementById("btnSuaraBawah"); if(btn) btn.classList.add("aktif");
 }
 function mulaiHadir(){
   if(intervalHadir) clearInterval(intervalHadir);
@@ -270,7 +270,10 @@ function masukRoom(i){
   document.getElementById("remoteAudios").innerHTML="";
   petaNama={}; suaraTamu={}; suaraAktif=false;
   jumlahPengunjung=0;
-  var bS=document.getElementById("btnSuara"); if(bS){ bS.innerText="SUARA"; bS.className=""; }
+  var lbS=document.getElementById("labelSuaraBawah"); if(lbS) lbS.innerText="Dengar OFF";
+  var btnS=document.getElementById("btnSuaraBawah"); if(btnS) btnS.classList.remove("aktif");
+  var lbM=document.getElementById("labelMicBawah"); if(lbM) lbM.innerText="Mic OFF";
+  var btnM=document.getElementById("btnMicPesta"); if(btnM) btnM.classList.remove("aktif");
   var nm=prompt("Nama Kamu:", localStorage.getItem("NAMA_SAYA")||"");
   if(nm && nm.trim()){ namaSaya=nm.trim(); localStorage.setItem("NAMA_SAYA",namaSaya); } else { namaSaya=namaPengunjungBaru(); }
   roomAktif=calon; kursi=[]; kunci=[]; micOrang={}; sayaAdalahHost=false; saya=-1;
@@ -283,7 +286,6 @@ function masukRoom(i){
   micNyala=false; micNyala2=false;
   gambarKursi(); updateTombolHost(); simpanOtomatis();
   var idRoom=idRoomAktif();
-  // BUANG YANG LAMA - yang sudah tidak di dalam Room
   db.collection("ruang_rapat").doc(idRoom).collection("anggota").get().then(function(snap){
     var now=Date.now();
     snap.forEach(function(d){
@@ -443,8 +445,6 @@ function mulaiDeteksiSuara(){
 }
 function setTandaSuara(bicara){
   sedangBicara=bicara;
-  var st=document.getElementById("statusSuara");
-  if(st){ st.innerText=!micNyala2?"Mic OFF":(bicara?"Bicara":"Mic ON"); st.className=bicara?"bicara":""; }
   terapkanHijau();
 }
 function stopDeteksiSuara(){ if(intervalSuara) clearInterval(intervalSuara); intervalSuara=null; setTandaSuara(false); }
@@ -453,7 +453,6 @@ function matikanSuaraOffline(){
   if(streamGuru) streamGuru.getTracks().forEach(function(t){ t.stop(); });
   streamGuru=null; localStream=null; micNyala=false; micNyala2=false; sedangBicara=false;
   var a=document.getElementById("audioMonitor"); if(a) a.srcObject=null;
-  var st=document.getElementById("statusSuara"); if(st){ st.innerText="Mic OFF"; st.className=""; }
 }
 function kirimSinyal(ke, data){
   if(!roomAktif) return;
@@ -519,9 +518,7 @@ function pasangListenerAnggota(){
     snap.forEach(function(d){
       var data=d.data()||{};
       var w=data.waktu||0;
-      // Kalau sudah lebih 20 detik tidak ada kabar, anggap sudah keluar - buang
       if(now-w>20000){ d.ref.delete().catch(function(){}); return; }
-      // Host tidak dihitung sebagai pengunjung
       if(data.nama && data.nama!==roomAktif.host){ hitung++; }
     });
     jumlahPengunjung=hitung;
