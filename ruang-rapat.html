@@ -68,6 +68,9 @@ body{margin:0;background:#eee;padding-bottom:70px}
 .rowUndang button{width:auto!important;margin:0!important;padding:8px 12px!important;background:#FFA502;border-radius:8px}
 #statusSuara{font-size:12px;text-align:center;padding:6px;background:#222;color:#fff}
 #statusSuara.bicara{background:#2ED573;color:#000;font-weight:bold}
+#btnSuara{width:100%;padding:13px;background:#FF4757;color:#fff;border:none;font-weight:bold;font-size:15px;cursor:pointer}
+#btnSuara.hidup{background:#2ED573;color:#fff}
+#infoTamu{background:#222;color:#FFD700;text-align:center;font-size:13px;padding:6px}
 @media (min-width:700px){
 .top,.hostBar,.grid,.bawah,.roomTop,.kursiBox,.komentar,.barUndangan{max-width:1100px}
 .grid{grid-template-columns:repeat(4,1fr);gap:12px}
@@ -89,9 +92,10 @@ body{margin:0;background:#eee;padding-bottom:70px}
 <div class="bawah"><div class="on" onclick="klikMenuBawah('Party')">Party</div><div onclick="klikMenuBawah('Game')">Game</div><div onclick="klikMenuBawah('Discover')">Discover</div><div onclick="klikMenuBawah('Message')">Message</div><div onclick="klikMenuBawah('Me')">Me</div></div>
 </div>
 <div id="room" class="room">
-<div class="roomTop"><span style="font-size:24px;cursor:pointer" onclick="kembaliBeranda()">←</span><div class="judulWrap"><b id="judulRoom">Room</b><small><span id="labelMode">PESTA</span><span id="labelPrivasiRoom">Terbuka</span><span>Kamera OFF - Suara Saja</span></small></div><button class="hostBtn" id="btnHost" onclick="klikTombolHost()">Host</button><div style="font-size:22px"><span onclick="bagikanLive()">Bagikan</span> <span onclick="bukaMenu()">Menu</span></div></div>
-<div style="background:#FFA502;color:#000;text-align:center;font-size:12px;padding:6px;font-weight:bold">KAMERA OFF - ROOM INI SUARA SAJA - MAKSIMAL 8 KURSI</div>
+<div class="roomTop"><span style="font-size:24px;cursor:pointer" onclick="kembaliBeranda()">←</span><div class="judulWrap"><b id="judulRoom">Room</b><small><span id="labelMode">PESTA</span><span id="labelPrivasiRoom">Terbuka</span></small></div><button class="hostBtn" id="btnHost" onclick="klikTombolHost()">Host</button><div style="font-size:22px"><span onclick="bagikanLive()">Bagikan</span> <span onclick="bukaMenu()">Menu</span></div></div>
+<button id="btnSuara" onclick="aktifkanSuara()">🔊 PENCET INI 1 KALI BIAR SUARA TAMU KEDENGAR</button>
 <div id="statusSuara">Mic OFF - Pencet Mic untuk ngomong</div>
+<div id="infoTamu">Belum ada tamu</div>
 <audio id="audioMonitor" autoplay playsinline style="display:none"></audio>
 <div id="areaPesta"><div id="kursiBox" class="kursiBox"></div><div class="komentar"><div id="listKomen"></div></div></div>
 <div class="pestaBawah" id="pestaBawah">
@@ -110,7 +114,7 @@ body{margin:0;background:#eee;padding-bottom:70px}
 <div class="popup" id="popupSemuaHost"><div class="isiPopup"><b>Semua Host - 67 Orang</b><input class="inputSandi" id="cariHostInput" placeholder="Cari Host..." oninput="gambarSemuaHost()"><div id="listSemuaHost"></div><button onclick="tutupSemuaHost()" style="background:#eee">Tutup</button></div></div>
 <div class="popup" id="popupKursi"><div class="isiPopup"><b id="judulKursi">Kursi</b><p id="isiKursi"></p><button id="btnNaikKursi" onclick="aksiNaikKursi()">Naik Kursi - Duduk Bebas</button><button id="btnKunciKursi" onclick="aksiKunciKursi()">Kunci / Buka Kursi</button><button id="btnTurunKursi" onclick="aksiTurunKursi()">Turunkan</button><button id="btnUndangDariKursi" onclick="undangDariKursi()" style="background:#2ED573;color:#fff;display:none">Undang Naik</button><button id="btnOffMicOrang" onclick="aksiOffMicOrang()" style="background:#FF4757;color:#fff">Matikan Mic Orang Ini (Host)</button><button id="btnOnMicOrang" onclick="aksiOnMicOrang()" style="background:#2ED573;color:#fff">Nyalakan Mic Orang Ini (Host)</button><button onclick="aksiProfilKursi()">Lihat Profil</button><button onclick="tutupPopupKursi()" style="background:#eee">Tutup</button></div></div>
 <div class="popup" id="popupHost"><div class="isiPopup"><b>Host - <span id="namaHostPopup"></span></b><input class="inputSandi" id="inputSandiHost" type="password" placeholder="Sandi Host"><button onclick="cekSandiHost()" style="background:#FFA502">Masuk Sebagai Host</button><button onclick="tutupPopupHost()" style="background:#eee">Batal</button></div></div>
-<div class="popup" id="popupPengaturan"><div class="isiPopup"><b>Pengaturan Host</b><div style="border:2px solid #FFA502;border-radius:8px;padding:12px;margin:10px 0"><b>Judul Room</b><div id="labelPemilikRoom" style="font-size:13px"></div><input class="inputSandi" id="inputJudulRoom" placeholder="Judul baru..."><button onclick="simpanJudulRoom()" style="background:#FFA502">Simpan Judul</button></div><div style="border:2px solid #FF4757;border-radius:8px;padding:12px;margin:10px 0"><b>Buka / Tutup Room</b><div id="labelPrivasi" style="font-size:13px"></div><button onclick="setPublik()" style="background:#2ED573;color:#fff">Buka Room</button><button onclick="setPrivat()" style="background:#FF4757;color:#fff">Kunci Room</button><div id="boxSandi" style="display:none"><input class="inputSandi" id="inputSandiBaru" type="password" placeholder="Sandi Room"><button onclick="simpanSandi()" style="background:#FFA502">Simpan Sandi</button></div><div id="infoSandiAktif" style="display:none"></div></div><div style="text-align:center"><div class="fotoProfilBesar" id="fotoPengaturanPreview">G</div><b>Ganti Foto Profil (Kotak)</b><div class="pilihEmoji" id="pilihEmojiBox"></div><input type="file" accept="image/*" onchange="previewUploadFoto(event)"><button onclick="simpanFotoProfil()" style="background:#FFA502">Simpan Foto</button></div><div style="margin-top:10px"><b>Jumlah Kursi: 8 - Dikunci</b><br><small>Room maksimal 8, tidak bisa tambah.</small></div><button onclick="tutupPengaturan()" style="background:#eee">Tutup</button></div></div>
+<div class="popup" id="popupPengaturan"><div class="isiPopup"><b>Pengaturan Host</b><div style="border:2px solid #FFA502;border-radius:8px;padding:12px;margin:10px 0"><b>Judul Room</b><div id="labelPemilikRoom" style="font-size:13px"></div><input class="inputSandi" id="inputJudulRoom" placeholder="Judul baru..."><button onclick="simpanJudulRoom()" style="background:#FFA502">Simpan Judul</button></div><div style="border:2px solid #FF4757;border-radius:8px;padding:12px;margin:10px 0"><b>Buka / Tutup Room</b><div id="labelPrivasi" style="font-size:13px"></div><button onclick="setPublik()" style="background:#2ED573;color:#fff">Buka Room</button><button onclick="setPrivat()" style="background:#FF4757;color:#fff">Kunci Room</button><div id="boxSandi" style="display:none"><input class="inputSandi" id="inputSandiBaru" type="password" placeholder="Sandi Room"><button onclick="simpanSandi()" style="background:#FFA502">Simpan Sandi</button></div><div id="infoSandiAktif" style="display:none"></div></div><div style="text-align:center"><div class="fotoProfilBesar" id="fotoPengaturanPreview">G</div><b>Ganti Foto Profil (Kotak)</b><div class="pilihEmoji" id="pilihEmojiBox"></div><input type="file" accept="image/*" onchange="previewUploadFoto(event)"><button onclick="simpanFotoProfil()" style="background:#FFA502">Simpan Foto</button></div><button onclick="tutupPengaturan()" style="background:#eee">Tutup</button></div></div>
 <div class="popup" id="popupPermintaan"><div class="isiPopup"><b>Undang Naik</b><div id="listPermintaanPopup"></div><button onclick="tutupPermintaan()" style="background:#eee">Tutup</button></div></div>
 <div class="popup" id="popupPilihMic"><div class="isiPopup"><b>Pilih Mic Dulu</b><br><small style="color:#888">Pilih Mic yang dipakai, baru ON. Kalau cuma 1 Mic, pilih yang itu.</small><div id="listMicPilih" style="margin-top:10px"></div><button onclick="tutupPilihMic()" style="background:#eee">Batal</button></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -165,7 +169,8 @@ var sayaId="hp-"+Math.random().toString(36).slice(2,7), localStream=null, peers=
 var unsubRoom=null, unsubAnggota=null, unsubSinyal=null, namaSaya="Pengunjung";
 var streamGuru=null, audioCtx=null, analyser=null, dataSuara=null, intervalSuara=null, sedangBicara=false;
 var micDeviceIdPilihan="", daftarMic=[];
-function idRoomAktif(){ return roomAktif ? "room-"+roomAktif.pemilik.toLowerCase().replace(/[^a-z0-9]/g,"-") : null; }
+var petaNama={}, suaraTamu={}, suaraAktif=false;
+  function idRoomAktif(){ return roomAktif ? "room-"+roomAktif.pemilik.toLowerCase().replace(/[^a-z0-9]/g,"-") : null; }
 function cariAnggota(n){ return ANGGOTA.find(function(a){ return a.nama===n; }); }
 function sandiPemilik(n){ var a=cariAnggota(n); return a?a.sandi:""; }
 function fotoHTML(a){ if(!a) return "G"; if(a.foto && a.foto.indexOf("data:")===0) return '<img src="'+a.foto+'">'; return a.foto||a.nama.charAt(0).toUpperCase(); }
@@ -222,23 +227,47 @@ function filterBeranda(t){ modeSaatIni=t; ["tabIkuti","tabPopular","tabLive","ta
 function simpanKursiKeFirebase(){ if(!roomAktif) return; var id=idRoomAktif(); var micObj={}; for(var i=0;i<8;i++) micObj[i]=!!micOrang[i]; db.collection("ruang_rapat").doc(id).set({kursi:kursi,kunci:kunci,micOrang:micObj,host:roomAktif.host,update:Date.now()}, {merge:true}).catch(function(){}); }
 function pasangListenerRoom(){ if(!roomAktif) return; var id=idRoomAktif(); if(unsubRoom) unsubRoom(); unsubRoom=db.collection("ruang_rapat").doc(id).onSnapshot(function(doc){ if(!doc.exists) return; var d=doc.data(); if(!d || !d.kursi) return; kursi=d.kursi||kursi; kunci=d.kunci||kunci; if(d.micOrang){ for(var i=0;i<8;i++) micOrang[i]=!!d.micOrang[i]; } gambarKursi(); }); }
 function bersihkanListener(){ if(unsubRoom) unsubRoom(); if(unsubAnggota) unsubAnggota(); if(unsubSinyal) unsubSinyal(); unsubRoom=unsubAnggota=unsubSinyal=null; }
+function updateInfoTamu(){
+  var el=document.getElementById("infoTamu"); if(!el) return;
+  var namaList=Object.keys(petaNama).map(function(k){ return petaNama[k]; });
+  if(namaList.length===0){ el.innerText="Belum ada tamu - Cuma kamu di sini"; return; }
+  el.innerText="Ada "+namaList.length+" Pengunjung - "+namaList.join(", ")+" - Pencet untuk lihat daftar";
+  el.style.cursor="pointer";
+  el.onclick=function(){ alert("DAFTAR PENGUNJUNG ("+namaList.length+"):\n"+namaList.map(function(n,i){ return (i+1)+". "+n; }).join("\n")); };
+}
 function kembaliBeranda(){
-  matikanSuaraOffline(); tutupSemuaPeer(); bersihkanListener();
+    matikanSuaraOffline(); tutupSemuaPeer(); bersihkanListener();
   if(roomAktif){
     var id=idRoomAktif();
     db.collection("ruang_rapat").doc(id).collection("anggota").doc(sayaId).delete().catch(function(){});
     if(saya>0){ kursi[saya]=null; db.collection("ruang_rapat").doc(id).set({kursi:kursi},{merge:true}).catch(function(){}); }
   }
+  petaNama={}; suaraTamu={}; updateInfoTamu();
   saya=-1; sayaAdalahHost=false;
   document.getElementById("room").style.display="none";
   document.getElementById("beranda").style.display="block";
   filterBeranda(modeSaatIni); simpanOtomatis();
+}
+function aktifkanSuara(){
+  suaraAktif=true;
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+  }catch(e){}
+  document.querySelectorAll("#remoteAudios audio").forEach(function(a){
+    a.muted=false; a.volume=1; a.play().catch(function(){});
+  });
+  var b=document.getElementById("btnSuara");
+  if(b){ b.innerText="SUARA AKTIF - SUARA TAMU SUDAH KEDENGAR"; b.className="hidup"; b.id="btnSuara"; }
+  tambahKomenHTML('<div class="pesan">Suara diaktifkan - Sekarang suara tamu kedengar</div>');
 }
 function masukRoom(i){
   var calon=rooms[i];
   if(calon.privat){ var m=prompt("Room Terkunci. Masukkan sandi:"); if(m===null) return; if(m.trim()!==sandiPemilik(calon.pemilik)){ alert("Sandi salah."); return; } }
   bersihkanListener(); tutupSemuaPeer();
   document.getElementById("remoteAudios").innerHTML="";
+  petaNama={}; suaraTamu={}; suaraAktif=false;
+  var bS=document.getElementById("btnSuara"); if(bS){ bS.innerText="🔊 PENCET INI 1 KALI BIAR SUARA TAMU KEDENGAR"; bS.className=""; }
   var nm=prompt("Nama Kamu:", localStorage.getItem("NAMA_SAYA")||"");
   if(nm && nm.trim()){ namaSaya=nm.trim(); localStorage.setItem("NAMA_SAYA",namaSaya); } else { namaSaya=namaPengunjungBaru(); }
   roomAktif=calon; kursi=[]; kunci=[]; micOrang={}; sayaAdalahHost=false; saya=-1;
@@ -247,9 +276,9 @@ function masukRoom(i){
   document.getElementById("judulRoom").innerText=judulRapi(roomAktif.judul);
   document.getElementById("labelMode").innerText=roomAktif.type==="Live"?"LIVE":"PESTA";
   document.getElementById("labelPrivasiRoom").innerText=roomAktif.privat?"Terkunci":"Terbuka";
-  document.getElementById("listKomen").innerHTML="<div class='pesan'>Selamat datang di "+roomAktif.judul+"</div>";
+  document.getElementById("listKomen").innerHTML="<div class='pesan'>Selamat datang di "+roomAktif.judul+" - "+namaSaya+" datang</div>";
   micNyala=false; micNyala2=false;
-  gambarKursi(); updateTombolHost(); simpanOtomatis();
+  gambarKursi(); updateTombolHost(); simpanOtomatis(); updateInfoTamu();
   var idRoom=idRoomAktif();
   db.collection("ruang_rapat").doc(idRoom).collection("anggota").doc(sayaId).set({nama:namaSaya,waktu:Date.now()});
   pasangListenerRoom(); pasangListenerAnggota(); pasangListenerSinyal();
@@ -261,12 +290,14 @@ function hubungkanKeSemuaSebagaiPendengar(){
   db.collection("ruang_rapat").doc(idRoomAktif()).collection("anggota").get().then(function(snap){
     snap.forEach(function(d){
       if(d.id!==sayaId){
+        if(d.data() && d.data().nama) petaNama[d.id]=d.data().nama;
         var pc=buatPeer(d.id);
         if(sayaId < d.id && pc.signalingState==="stable"){
           pc.createOffer().then(function(o){ return pc.setLocalDescription(o); }).then(function(){ kirimSinyal(d.id,{type:"offer", sdp:pc.localDescription}); }).catch(function(){});
         }
       }
     });
+    updateInfoTamu();
   }).catch(function(){});
 }
 function terapkanHijau(){
@@ -276,6 +307,9 @@ function terapkanHijau(){
   for(var i=0;i<list.length;i++){
     var nyala=false;
     if(i===kursiSayaSekarang && micNyala2 && sedangBicara) nyala=true;
+    var namaKursi=kursi[i];
+    if(!nyala && namaKursi && suaraTamu[namaKursi]) nyala=true;
+    if(i===0 && suaraTamu[roomAktif.host]) nyala=true;
     if(nyala) list[i].classList.add("bicara"); else list[i].classList.remove("bicara");
   }
 }
@@ -413,6 +447,25 @@ function kirimSinyal(ke, data){
   if(!roomAktif) return;
   db.collection("ruang_rapat").doc(idRoomAktif()).collection("sinyal").add({dari:sayaId, ke:ke, data:JSON.stringify(data), waktu:Date.now()}).catch(function(){});
 }
+function pantauSuaraTamu(ke, stream){
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    var srcT=audioCtx.createMediaStreamSource(stream);
+    var anT=audioCtx.createAnalyser(); anT.fftSize=512; anT.smoothingTimeConstant=0.6;
+    srcT.connect(anT); var dT=new Uint8Array(anT.frequencyBinCount);
+    setInterval(function(){
+      if(!roomAktif) return;
+      anT.getByteFrequencyData(dT);
+      var tot=0; for(var i=0;i<dT.length;i++) tot+=dT[i];
+      var rata=tot/dT.length;
+      var nm=petaNama[ke]||ke;
+      var dulu=!!suaraTamu[nm];
+      suaraTamu[nm]=rata>18;
+      if(dulu!==suaraTamu[nm]) terapkanHijau();
+    },300);
+  }catch(e){}
+}
 function buatPeer(ke){
   if(peers[ke]) return peers[ke];
   var pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]});
@@ -433,9 +486,11 @@ function buatPeer(ke){
   pc.ontrack=function(e){
     var idAudio="audio-"+ke;
     var aud=document.getElementById(idAudio);
-    if(!aud){ aud=document.createElement("audio"); aud.id=idAudio; aud.autoplay=true; aud.playsInline=true; aud.volume=1; aud.muted=false; document.getElementById("remoteAudios").appendChild(aud); }
+    if(!aud){ aud=document.createElement("audio"); aud.id=idAudio; aud.autoplay=true; aud.playsInline=true; aud.volume=1; aud.muted=false; aud.controls=false; document.getElementById("remoteAudios").appendChild(aud); }
     aud.srcObject=e.streams[0];
-    aud.play().catch(function(){});
+    if(suaraAktif) aud.play().catch(function(){});
+    else aud.play().catch(function(){});
+    if(!aud.dataset.pantau){ aud.dataset.pantau="1"; pantauSuaraTamu(ke, e.streams[0]); }
   };
   peers[ke]=pc; return pc;
 }
@@ -450,6 +505,10 @@ function pasangListenerAnggota(){
   unsubAnggota=db.collection("ruang_rapat").doc(id).collection("anggota").onSnapshot(function(snap){
     snap.docChanges().forEach(function(ch){
       if(ch.type==="added" && ch.doc.id!==sayaId){
+        var namaBaru=(ch.doc.data()&&ch.doc.data().nama)?ch.doc.data().nama:"Pengunjung";
+        petaNama[ch.doc.id]=namaBaru;
+        tambahKomenHTML('<div class="pesan">🟢 '+namaBaru+' datang - Selamat datang</div>');
+        updateInfoTamu();
         var pc=buatPeer(ch.doc.id);
         if(pc.tambahTrackMic) pc.tambahTrackMic();
         if(sayaId < ch.doc.id && pc.signalingState==="stable"){
@@ -458,6 +517,9 @@ function pasangListenerAnggota(){
       }
       if(ch.type==="removed"){
         var pid=ch.doc.id;
+        var namaKeluar=petaNama[pid]||"Pengunjung";
+        tambahKomenHTML('<div class="pesan">🔴 '+namaKeluar+' keluar</div>');
+        delete petaNama[pid]; delete suaraTamu[namaKeluar]; updateInfoTamu(); terapkanHijau();
         if(peers[pid]){ try{ peers[pid].close(); }catch(e){} delete peers[pid]; }
         var au=document.getElementById("audio-"+pid); if(au) au.remove();
       }
@@ -501,6 +563,7 @@ async function nyalakanMicDenganDevice(deviceId){
   var snap = await db.collection("ruang_rapat").doc(idRoomAktif()).collection("anggota").get().catch(function(){ return null; });
   if(snap) snap.forEach(function(d){
     if(d.id!==sayaId){
+      if(d.data()&&d.data().nama) petaNama[d.id]=d.data().nama;
       var pc2 = buatPeer(d.id);
       if(pc2.tambahTrackMic) pc2.tambahTrackMic();
       if(sayaId < d.id && pc2.signalingState==="stable"){
@@ -508,6 +571,7 @@ async function nyalakanMicDenganDevice(deviceId){
       }
     }
   });
+  updateInfoTamu();
 }
 async function toggleMicPesta(){
   if(!roomAktif) return;
