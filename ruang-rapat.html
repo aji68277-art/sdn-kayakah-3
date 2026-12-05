@@ -364,6 +364,9 @@ function matikanSuaraOffline(){
 }
 function kirimSinyal(ke, data){
   if(!roomAktif) return;
+  db.collection("ruang_rapat").doc(idRoomAktif()).collection("sinyal").add({dari:sayaId, ke:ke, data:JSON.stringify(data), waktu:Date.now()}).catch(()=>{});
+}
+  if(!roomAktif) return;
   db.collection("ruang_rapat").doc(idRoomAktif()).collection("sinyal").add({dari:sayaId,ke:ke,data:JSON.stringify(data),[STRIPPED]
 }
 function buatPeer(ke){
