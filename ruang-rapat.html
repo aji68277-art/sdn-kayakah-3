@@ -83,7 +83,7 @@ const db = getFirestore(app);
 window._db=db; window._firestore={collection,addDoc,onSnapshot,query,orderBy,serverTimestamp,setDoc,doc,deleteDoc,getDocs};
 </script>
 <script>
-// === DATA PIAN - DARI POTONGAN KE-2 - TIDAK DIUBAH ===
+// === POTONGAN 2 - DATA - TIDAK DIUBAH ===
 var DATA={
 "Kelas 1":["Aida Salsabila","Fatimah Azzahra","Mahrini","Muhammad Latif","Muhammad Luthfi","Muhammad Nafis Al Ikhwan","Muhammad Zulkifli","Rahmawati","Salsabila Ayu Hanifa","Wirda Aulia"],
 "Kelas 2":["Ahmad Riduan","Ahmad Yasir","Ahmad Zainul Majerdi","Eirlangga Saputra","Humaira Munawwarah","Nadia","Nazril Kamari","Via Anggraini"],
@@ -165,7 +165,22 @@ function lihatPermintaan(){ alert("Semua langsung duduk, Pak. Kada perlu undang.
 function gantiKamera(){ alert("Pakai kamera depan aja dulu, Pak."); }
 function toggleCamPesta(){ alert("Kamera: fokus suara dulu, Pak. Biar ringan luar kota."); }
 
-// === SINKRON FIREBASE - KURSI + KOMENTAR + SUARA ===
+// === POTONGAN 3 - SINKRON FIREBASE - DIPERBAIKI: YANG KADA DUDUK BISA DENGAR ===
+var _daftarPeserta=[];
+function apakahSayaDuduk(){
+  var nama=document.getElementById("namaSayaInput").value.trim();
+  if(sayaAdalahHost) return true;
+  for(var k in dataKursiFirebase){ if(dataKursiFirebase[k] && dataKursiFirebase[k].nama===nama) return true; }
+  return false;
+}
+function panggilSemuaPeserta(){
+  if(!peer || !streamSaya) return;
+  _daftarPeserta.forEach(function(pid){
+    if(pid!==window._myId && !conns[pid]){
+      try{ var call=peer.call(pid, streamSaya); call.on('stream', s=>mainkan(s)); conns[pid]=call; }catch(e){}
+    }
+  });
+}
 async function masukRoom(idx){
   var namaInput=document.getElementById("namaSayaInput").value.trim();
   if(!namaInput){ alert("Isi Nama Pian dulu di beranda, Pak"); document.getElementById("namaSayaInput").focus(); return; }
@@ -177,14 +192,12 @@ async function masukRoom(idx){
   var db=window._db, F=window._firestore;
   var roomId="room-"+roomAktif.pemilik.replace(/[^a-zA-Z0-9]/g,"-");
   roomAktif._fid=roomId;
-  // Komentar sinkron
   var q=F.query(F.collection(db,"rooms",roomId,"komentar"), F.orderBy("waktu"));
   F.onSnapshot(q, snap=>{
     var box=document.getElementById("listKomen"); box.innerHTML="";
     snap.forEach(d=>{ var data=d.data(); var el=document.createElement("div"); el.className="pesan"; el.innerText=(data.nama||"Tamu")+": "+(data.pesan||""); box.appendChild(el); });
     box.scrollTop=99999;
   });
-  // Kursi sinkron
   F.onSnapshot(F.collection(db,"rooms",roomId,"kursi"), snap=>{
     dataKursiFirebase={};
     snap.forEach(d=>{ dataKursiFirebase[d.id]=d.data(); });
@@ -192,13 +205,15 @@ async function masukRoom(idx){
     document.getElementById("statusSync").innerText="✅ Sinkron Firebase";
     gambarKursi();
   });
-  // PeerJS suara
   var myId='kayakah-'+roomId+'-'+namaInput.replace(/\s/g,'')+'-'+Math.floor(Math.random()*1000);
   window._myId=myId;
   peer=new Peer(myId);
   peer.on('open', async ()=>{
     await F.setDoc(F.doc(db,"rooms",roomId,"peserta",myId),{nama:namaInput,waktu:F.serverTimestamp()});
     F.onSnapshot(F.collection(db,"rooms",roomId,"peserta"), snap=>{
+      _daftarPeserta=[];
+      snap.forEach(d=>{ _daftarPeserta.push(d.id); });
+      // Kalau mic sudah ON, langsung telpon yang baru masuk
       snap.forEach(d=>{
         if(d.id!==myId && streamSaya && !conns[d.id]){
           var call=peer.call(d.id, streamSaya); call.on('stream', s=>mainkan(s)); conns[d.id]=call;
@@ -206,7 +221,15 @@ async function masukRoom(idx){
       });
     });
   });
-  peer.on('call', call=>{ if(streamSaya) call.answer(streamSaya); call.on('stream', s=>mainkan(s)); });
+  // PERBAIKAN 1: Yang kada duduk tetap jawab panggilan, cuma untuk DENGAR
+  peer.on('call', call=>{
+    if(streamSaya){
+      call.answer(streamSaya);
+    } else {
+      call.answer(); // jawab kosong = dengar saja, tidak bicara
+    }
+    call.on('stream', s=>mainkan(s));
+  });
   gambarKursi();
 }
 function gambarKursi(){
@@ -231,8 +254,24 @@ async function aksiNaikKursi(){
 async function aksiTurunKursi(){ var db=window._db, F=window._firestore; await F.deleteDoc(F.doc(db,"rooms",roomAktif._fid,"kursi",'kursi-'+kursiDipilih)); tutupPopupKursi(); }
 async function aksiKunciKursi(){ var db=window._db, F=window._firestore; var cur=dataKursiFirebase['kursi-'+kursiDipilih]; await F.setDoc(F.doc(db,"rooms",roomAktif._fid,"kursi",'kursi-'+kursiDipilih),{nama:cur?cur.nama:"-",emoji:"🔒",terkunci:!cur?.terkunci,waktu:F.serverTimestamp()}); tutupPopupKursi(); }
 async function kirimKomen(){ var pesan=document.getElementById("inputKomen").value.trim(); if(!pesan||!roomAktif) return; var db=window._db, F=window._firestore; await F.addDoc(F.collection(db,"rooms",roomAktif._fid,"komentar"),{nama:document.getElementById("namaSayaInput").value||"Tamu",pesan:pesan,waktu:F.serverTimestamp()}); document.getElementById("inputKomen").value=""; }
-async function toggleMicPesta(){ if(!streamSaya){ streamSaya=await navigator.mediaDevices.getUserMedia({audio:true}); document.getElementById("labelMicBawah").innerText="Mic ON"; alert("Mic nyala, Pak. Suara terkirim luar kota."); } else { streamSaya.getTracks().forEach(t=>t.stop()); streamSaya=null; document.getElementById("labelMicBawah").innerText="Mic OFF"; } }
+// PERBAIKAN 2: Mic hanya untuk yang duduk. Yang kada duduk cuma dengar.
+async function toggleMicPesta(){
+  if(streamSaya){
+    streamSaya.getTracks().forEach(t=>t.stop()); streamSaya=null; conns={};
+    document.getElementById("labelMicBawah").innerText="Mic OFF";
+    return;
+  }
+  if(!apakahSayaDuduk()){
+    alert("Pian belum duduk, Pak. Kalau cuma mau mendengarkan, diam saja, suara otomatis masuk, Pak. Kalau mau bicara, klik kursi kosong dulu, baru pencet Mic, Pak.");
+    return;
+  }
+  streamSaya=await navigator.mediaDevices.getUserMedia({audio:true});
+  document.getElementById("labelMicBawah").innerText="Mic ON";
+  alert("Mic nyala, Pak. Suara Pian terkirim luar kota. Yang kada duduk bisa mendengarkan Pian, Pak.");
+  panggilSemuaPeserta();
+}
 function mainkan(s){ var a=document.createElement("audio"); a.srcObject=s; a.autoplay=true; a.play(); document.getElementById("remoteAudios").appendChild(a); }
+document.addEventListener("click", function(){ document.querySelectorAll("#remoteAudios audio").forEach(function(a){ a.play().catch(function(){}); }); });
 gambarHostBar(); filterBeranda("Popular");
 </script>
 </body>
