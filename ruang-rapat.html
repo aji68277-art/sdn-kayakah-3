@@ -45,7 +45,7 @@ body{margin:0;background:#eee;padding-bottom:70px}
 <div id="beranda">
   <div class="top"><span id="tabIkuti" onclick="filterBeranda('semua')">Ikuti</span><span id="tabPopular" class="on" onclick="filterBeranda('Popular')">Popular</span><span id="tabLive" onclick="filterBeranda('Live')">Live</span><span id="tabPesta" onclick="filterBeranda('Pesta')">Pesta</span><span class="kanan"><span onclick="cariRoom()">🔍</span><span onclick="buatRoomBaru()">🏠+</span></span></div>
   <div id="hostBar" class="hostBar"></div>
-  <div style="padding:4px 12px;max-width:430px;margin:auto"><input id="namaSayaInput" placeholder="Nama Pian... Contoh: Wahyu Aji" style="width:100%;padding:12px;border-radius:12px;border:1px solid #ddd"><small style="color:#888">Isi nama sesuai daftar Guru / Siswa, biar sandi pas.</small></div>
+  <div style="padding:4px 12px;max-width:430px;margin:auto"><input id="namaSayaInput" placeholder="Tulis Nama Pian..." style="width:100%;padding:12px;border-radius:12px;border:1px solid #ddd"><small style="color:#888">Guru / Siswa isi sesuai daftar. Pengunjung luar isi nama bebas aja.</small></div>
   <div id="infoTab" style="padding:4px 12px;color:#888;font-size:13px;max-width:430px;margin:auto"></div>
   <div id="gridBeranda" class="grid"></div>
   <div style="text-align:center;padding:10px"><button onclick="simpanManual()" style="background:#2ED573;color:#fff;border:none;padding:10px 16px;border-radius:20px;font-weight:bold">💾 SIMPAN SEKARANG</button></div>
@@ -83,7 +83,6 @@ const db = getFirestore(app);
 window._db=db; window._firestore={collection,addDoc,onSnapshot,query,orderBy,serverTimestamp,setDoc,doc,deleteDoc,getDocs};
 </script>
 <script>
-// === POTONGAN 2 - DATA - TIDAK DIUBAH ===
 var DATA={
 "Kelas 1":["Aida Salsabila","Fatimah Azzahra","Mahrini","Muhammad Latif","Muhammad Luthfi","Muhammad Nafis Al Ikhwan","Muhammad Zulkifli","Rahmawati","Salsabila Ayu Hanifa","Wirda Aulia"],
 "Kelas 2":["Ahmad Riduan","Ahmad Yasir","Ahmad Zainul Majerdi","Eirlangga Saputra","Humaira Munawwarah","Nadia","Nazril Kamari","Via Anggraini"],
@@ -164,14 +163,24 @@ function kunciSemuaKursi(){ alert("Semua kursi dikunci, Pak."); }
 function lihatPermintaan(){ alert("Semua langsung duduk, Pak. Kada perlu undang."); }
 function gantiKamera(){ alert("Pakai kamera depan aja dulu, Pak."); }
 function toggleCamPesta(){ alert("Kamera: fokus suara dulu, Pak. Biar ringan luar kota."); }
-
-// === POTONGAN 3 - SINKRON FIREBASE - DIPERBAIKI: YANG KADA DUDUK BISA DENGAR ===
 var _daftarPeserta=[];
+var _audioCtx=null;
 function apakahSayaDuduk(){
   var nama=document.getElementById("namaSayaInput").value.trim();
   if(sayaAdalahHost) return true;
   for(var k in dataKursiFirebase){ if(dataKursiFirebase[k] && dataKursiFirebase[k].nama===nama) return true; }
   return false;
+}
+function buatStreamDiam(){
+  try{
+    if(!_audioCtx) _audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    _audioCtx.resume();
+    var dest=_audioCtx.createMediaStreamDestination();
+    var osc=_audioCtx.createOscillator(); osc.frequency.value=0;
+    var gain=_audioCtx.createGain(); gain.gain.value=0;
+    osc.connect(gain); gain.connect(dest); osc.start();
+    return dest.stream;
+  }catch(e){ return null; }
 }
 function panggilSemuaPeserta(){
   if(!peer || !streamSaya) return;
@@ -213,7 +222,6 @@ async function masukRoom(idx){
     F.onSnapshot(F.collection(db,"rooms",roomId,"peserta"), snap=>{
       _daftarPeserta=[];
       snap.forEach(d=>{ _daftarPeserta.push(d.id); });
-      // Kalau mic sudah ON, langsung telpon yang baru masuk
       snap.forEach(d=>{
         if(d.id!==myId && streamSaya && !conns[d.id]){
           var call=peer.call(d.id, streamSaya); call.on('stream', s=>mainkan(s)); conns[d.id]=call;
@@ -221,13 +229,9 @@ async function masukRoom(idx){
       });
     });
   });
-  // PERBAIKAN 1: Yang kada duduk tetap jawab panggilan, cuma untuk DENGAR
   peer.on('call', call=>{
-    if(streamSaya){
-      call.answer(streamSaya);
-    } else {
-      call.answer(); // jawab kosong = dengar saja, tidak bicara
-    }
+    if(streamSaya){ call.answer(streamSaya); }
+    else { var diam=buatStreamDiam(); if(diam) call.answer(diam); else call.answer(); }
     call.on('stream', s=>mainkan(s));
   });
   gambarKursi();
@@ -254,7 +258,6 @@ async function aksiNaikKursi(){
 async function aksiTurunKursi(){ var db=window._db, F=window._firestore; await F.deleteDoc(F.doc(db,"rooms",roomAktif._fid,"kursi",'kursi-'+kursiDipilih)); tutupPopupKursi(); }
 async function aksiKunciKursi(){ var db=window._db, F=window._firestore; var cur=dataKursiFirebase['kursi-'+kursiDipilih]; await F.setDoc(F.doc(db,"rooms",roomAktif._fid,"kursi",'kursi-'+kursiDipilih),{nama:cur?cur.nama:"-",emoji:"🔒",terkunci:!cur?.terkunci,waktu:F.serverTimestamp()}); tutupPopupKursi(); }
 async function kirimKomen(){ var pesan=document.getElementById("inputKomen").value.trim(); if(!pesan||!roomAktif) return; var db=window._db, F=window._firestore; await F.addDoc(F.collection(db,"rooms",roomAktif._fid,"komentar"),{nama:document.getElementById("namaSayaInput").value||"Tamu",pesan:pesan,waktu:F.serverTimestamp()}); document.getElementById("inputKomen").value=""; }
-// PERBAIKAN 2: Mic hanya untuk yang duduk. Yang kada duduk cuma dengar.
 async function toggleMicPesta(){
   if(streamSaya){
     streamSaya.getTracks().forEach(t=>t.stop()); streamSaya=null; conns={};
@@ -270,8 +273,12 @@ async function toggleMicPesta(){
   alert("Mic nyala, Pak. Suara Pian terkirim luar kota. Yang kada duduk bisa mendengarkan Pian, Pak.");
   panggilSemuaPeserta();
 }
-function mainkan(s){ var a=document.createElement("audio"); a.srcObject=s; a.autoplay=true; a.play(); document.getElementById("remoteAudios").appendChild(a); }
-document.addEventListener("click", function(){ document.querySelectorAll("#remoteAudios audio").forEach(function(a){ a.play().catch(function(){}); }); });
+function mainkan(s){
+  var a=document.createElement("audio"); a.srcObject=s; a.autoplay=true; a.volume=1; a.playsInline=true; document.getElementById("remoteAudios").appendChild(a); a.play().catch(function(){});
+  document.getElementById("statusSync").innerText="🔊 Suara Masuk";
+  var kotak=document.querySelectorAll(".kotakVideo"); if(kotak.length) kotak[0].classList.add("bicara");
+}
+document.addEventListener("click", function(){ if(_audioCtx) _audioCtx.resume(); document.querySelectorAll("#remoteAudios audio").forEach(function(a){ a.play().catch(function(){}); }); });
 gambarHostBar(); filterBeranda("Popular");
 </script>
 </body>
