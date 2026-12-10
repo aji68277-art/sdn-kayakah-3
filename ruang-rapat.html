@@ -182,11 +182,17 @@ function labelWarna(rm){ if(rm.type==="Live") return "Acara"; if(rm.kelas==="Kep
 function kelasLabelClass(rm){ if(rm.type==="Live") return "labelKiri"; return "labelKiri biru"; }
 function simpanOtomatis(){ try{ localStorage.setItem("SDN_KAYAKAH_TERSIMPAN", JSON.stringify({waktu:new Date().toLocaleString("id-ID"), rooms:rooms})); }catch(e){} }
 function simpanManual(){ simpanOtomatis(); alert("✅ Sudah disimpan, Pak."); }
+/* ===== PERBAIKAN SUARA SAJA - MULAI ===== */
+function bukaKunciAudio(){
+  try{ if(!_audioCtx) _audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(_audioCtx.state==="suspended") _audioCtx.resume(); }catch(e){}
+  paksaSuaraNyala();
+}
 function paksaSuaraNyala(){
-  try{ if(!_audioCtx) _audioCtx=new (window.AudioContext||window.webkitAudioContext)(); _audioCtx.resume(); }catch(e){}
+  try{ if(!_audioCtx) _audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(_audioCtx.state==="suspended") _audioCtx.resume(); }catch(e){}
   if(!speakerON) return;
   document.querySelectorAll("#remoteAudios audio").forEach(function(a){
-    a.muted=false; a.volume=1; a.play().catch(function(){});
+    a.muted=false; a.volume=1; a.autoplay=true; a.playsInline=true;
+    var p=a.play(); if(p) p.catch(function(){});
   });
 }
 function updateIkonSpeakerMic(){
@@ -194,6 +200,7 @@ function updateIkonSpeakerMic(){
   var m=document.getElementById("btnMic"); if(m) m.classList.toggle("off", !micON);
   if(speakerON) paksaSuaraNyala(); else { document.querySelectorAll("#remoteAudios audio").forEach(function(a){ a.muted=true; a.volume=0; }); }
 }
+/* ===== PERBAIKAN SUARA SAJA - SELESAI ===== */
 function apakahMasihAktif(dataPeserta){
   if(!dataPeserta || !dataPeserta.waktu) return false;
   try{ var w=dataPeserta.waktu.toMillis ? dataPeserta.waktu.toMillis() : 0; return (Date.now()-w) < 25000; }catch(e){ return false; }
@@ -296,7 +303,7 @@ function keluarRoom(){ tutupMenu(); if(!confirm("Keluar Room?")) return; kembali
 function toggleSpeaker(){
   speakerON=!speakerON;
   updateIkonSpeakerMic();
-  if(speakerON) setTimeout(paksaSuaraNyala,200);
+  if(speakerON){ setTimeout(paksaSuaraNyala,100); setTimeout(paksaSuaraNyala,500); setTimeout(paksaSuaraNyala,1000); }
 }
 function bukaEmoji(){ fokusKomen(); document.getElementById("inputKomen").value+=" 😊"; }
 function fokusKomen(){
@@ -410,13 +417,42 @@ function tutupSemuaPanggilan(){
   conns={};
   document.querySelectorAll("#remoteAudios audio").forEach(function(a){ try{ a.srcObject=null; }catch(e){} a.remove(); });
 }
+/* ===== PERBAIKAN SUARA - PANGGILAN ===== */
+function gantiTrackMicKeSemuaPanggilan(){
+  if(!streamSaya) return;
+  var trackBaru=streamSaya.getAudioTracks()[0];
+  if(!trackBaru) return;
+  for(var pid in conns){
+    try{
+      var call=conns[pid];
+      var pc=call.peerConnection;
+      if(pc){
+        var sender=pc.getSenders().find(function(s){ return s.track && s.track.kind==="audio"; });
+        if(sender){ sender.replaceTrack(trackBaru); }
+      }
+    }catch(e){}
+  }
+}
 function panggilSemuaPeserta(force){
   if(!peer) return;
   if(force) tutupSemuaPanggilan();
   var s=streamUntukPanggil(); if(!s) return;
   _daftarPeserta.forEach(function(pid){
     if(pid===window._myId) return;
-    if(conns[pid] && !force) return;
+    if(conns[pid] && !force){
+      // Kalau sudah tersambung, ganti track mic-nya saja, jangan putus
+      try{
+        if(streamSaya){
+          var call0=conns[pid];
+          var pc0=call0.peerConnection;
+          if(pc0){
+            var tr=streamSaya.getAudioTracks()[0];
+            if(tr){ var sd=pc0.getSenders().find(function(x){return x.track && x.track.kind==="audio";}); if(sd) sd.replaceTrack(tr); return; }
+          }
+        }
+      }catch(e){}
+      return;
+    }
     try{
       var call=peer.call(pid, s);
       call.on('stream', function(st){ mainkan(st,pid); });
@@ -427,12 +463,13 @@ function panggilSemuaPeserta(force){
   });
 }
 function sambungUlangSuara(){
-  // Tutup semua, tunggu 600ms, sambung lagi pakai Mic baru. Ini kunci suara muncul.
-  tutupSemuaPanggilan();
+  gantiTrackMicKeSemuaPanggilan();
   setTimeout(function(){ panggilSemuaPeserta(false); }, 600);
-  setTimeout(function(){ panggilSemuaPeserta(false); }, 1800);
+  setTimeout(function(){ panggilSemuaPeserta(true); }, 1800);
   setTimeout(function(){ paksaSuaraNyala(); }, 2200);
+  setTimeout(function(){ paksaSuaraNyala(); }, 3500);
 }
+/* ===== SELESAI PERBAIKAN PANGGILAN ===== */
 function tampilkanNotifikasiMasuk(nama){ var el=document.getElementById("notifMasuk"); if(!el) return; el.innerText=nama+" memasuki ruangan"; el.style.display="block"; clearTimeout(window._timerNotifMasuk); window._timerNotifMasuk=setTimeout(function(){ el.style.display="none"; }, 3500); }
 function tandaiBicara(nama){
   _siapaBicara=nama;
@@ -445,6 +482,7 @@ function tandaiBicara(nama){
   gambarKursi();
 }
 async function masukRoom(idx){
+  bukaKunciAudio();
   var namaInput=document.getElementById("namaSayaInput").value.trim();
   if(!namaInput){ alert("Isi Nama Pian dulu di beranda, Pak"); document.getElementById("namaSayaInput").focus(); return; }
   var roomTarget=rooms[idx];
@@ -496,7 +534,7 @@ async function masukRoom(idx){
   });
   F.onSnapshot(F.collection(db,"rooms",roomId,"kursi"), snap=>{ dataKursiFirebase={}; snap.forEach(d=>{ dataKursiFirebase[d.id]=d.data(); }); gambarKursi(); gambarDaftarKursiHost(); });
   peer=new Peer(myId);
-  peer.on('open', function(){ panggilSemuaPeserta(false); setTimeout(function(){ sambungUlangSuara(); },1500); });
+  peer.on('open', function(){ panggilSemuaPeserta(false); setTimeout(function(){ sambungUlangSuara(); },1500); setTimeout(function(){ paksaSuaraNyala(); },2500); });
   peer.on('call', function(call){
     var s=streamUntukPanggil();
     if(s) call.answer(s); else call.answer();
@@ -556,6 +594,7 @@ async function aksiTurunKursi(){ var db=window._db, F=window._firestore; if(kurs
 async function aksiKunciKursi(){ var db=window._db, F=window._firestore; var cur=dataKursiFirebase['kursi-'+kursiDipilih]; await F.setDoc(F.doc(db,"rooms",roomAktif._fid,"kursi",'kursi-'+kursiDipilih),{nama:cur?cur.nama:"",kosongHost:cur?!!cur.kosongHost:false,emoji:"🔒",terkunci:!cur?.terkunci,waktu:F.serverTimestamp()}); tutupPopupKursi(); }
 async function kirimKomen(){ if(settingRoom.tutupKomen && !sayaAdalahHost){ alert("Area komen ditutup Host, Pak."); return; } var pesan=document.getElementById("inputKomen").value.trim(); if(!pesan||!roomAktif) return; var db=window._db, F=window._firestore; await F.addDoc(F.collection(db,"rooms",roomAktif._fid,"komentar"),{nama:document.getElementById("namaSayaInput").value||"Tamu",pesan:pesan,waktu:F.serverTimestamp()}); document.getElementById("inputKomen").value=""; sembunyikanKomen(); }
 async function toggleMicPesta(){
+  bukaKunciAudio();
   if(!micON){
     if(!apakahSayaDuduk()){ alert("Pian belum duduk, Pak. Klik kursi kosong dulu, baru pencet Mic, Pak."); return; }
     try{ if(!_audioCtx) _audioCtx=new (window.AudioContext||window.webkitAudioContext)(); await _audioCtx.resume(); }catch(e){}
@@ -564,6 +603,7 @@ async function toggleMicPesta(){
     micON=true; updateIkonSpeakerMic();
     var nama=document.getElementById("namaSayaInput").value.trim();
     await setBicaraFirebase(nama);
+    gantiTrackMicKeSemuaPanggilan();
     sambungUlangSuara();
     return;
   }
@@ -573,14 +613,22 @@ async function toggleMicPesta(){
   _siapaBicara=null; gambarKursi();
   sambungUlangSuara();
 }
+/* ===== PERBAIKAN SUARA - MAINKAN ===== */
 function mainkan(s, peerId){
   var lama=document.querySelector(`#remoteAudios audio[data-peer="${peerId}"]`); if(lama) lama.remove();
-  var a=document.createElement("audio"); a.srcObject=s; a.autoplay=true; a.volume=1; a.muted=!speakerON; a.playsInline=true; a.setAttribute("data-peer", peerId||""); document.getElementById("remoteAudios").appendChild(a);
-  var cobaMain=function(){ if(speakerON){ a.muted=false; a.volume=1; a.play().catch(function(){}); } };
-  cobaMain(); setTimeout(cobaMain,500); setTimeout(cobaMain,1500);
+  var a=document.createElement("audio");
+  a.srcObject=s; a.autoplay=true; a.volume=1; a.muted=false; a.playsInline=true; a.setAttribute("data-peer", peerId||"");
+  document.getElementById("remoteAudios").appendChild(a);
+  var cobaMain=function(){
+    try{ if(_audioCtx && _audioCtx.state==="suspended") _audioCtx.resume(); }catch(e){}
+    a.muted=false; a.volume=1;
+    var p=a.play(); if(p) p.catch(function(){});
+  };
+  cobaMain(); setTimeout(cobaMain,300); setTimeout(cobaMain,1000); setTimeout(cobaMain,2000); setTimeout(cobaMain,3500);
 }
-document.addEventListener("click", function(){ paksaSuaraNyala(); });
-document.addEventListener("touchstart", function(){ paksaSuaraNyala(); });
+/* ===== SELESAI ===== */
+document.addEventListener("click", function(){ bukaKunciAudio(); });
+document.addEventListener("touchstart", function(){ bukaKunciAudio(); });
 function gantiBg(cls,btn){ if(!sayaAdalahHost) return alert("Hanya Host. Klik 👑 Host dulu."); settingRoom.bg=cls; var r=document.getElementById("room"); r.className="room "+cls; document.querySelectorAll(".bgPilih button").forEach(b=>b.classList.remove("on")); if(btn) btn.classList.add("on"); simpanSettingKeFirebase(); }
 function uploadFotoHost(e){ var f=e.target.files[0]; if(!f) return; if(!sayaAdalahHost) return alert("Hanya Host."); var reader=new FileReader(); reader.onload=function(ev){ var a=cariAnggota(roomAktif.host); if(a) a.foto=ev.target.result; alert("Foto berhasil diupload oleh Host: "+roomAktif.host); filterBeranda(modeSaatIni); gambarKursi(); }; reader.readAsDataURL(f); }
 gambarHostBar(); filterBeranda("Popular");
